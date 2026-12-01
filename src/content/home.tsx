@@ -18,7 +18,7 @@ export function HomeContent() {
           </h1>{" "}
           <p className="intro-current">
             {
-              "I’m currently an R&D engineer building frontier video diffusion infra at "
+              "I’m currently an R&D engineer building video diffusion infra at "
             }
             <a
               className={"about-org"}

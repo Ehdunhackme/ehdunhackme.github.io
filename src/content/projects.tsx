@@ -257,7 +257,7 @@ export function ProjectsContent() {
             {
               id: "perturbation-robustness",
               searchText:
-                "Sep 2026 How Perturbations Propagate: A Multi-Level Analysis of Robustness in Large Language Models EleutherAI NeurIPS 2026 Interpscience Workshop with Emily Liu et al. GitHub Official arXiv The idea A typo changes the form of individual words, while shuffling changes their order and context. Both can hurt predictions, but the disruption can begin at different depths and affect different attention functions. Tracking the path from altered input to hidden states to output reveals distinctions that a final accuracy or loss score misses. Tracing disruption through the model Six perturbations, including character edits, token substitutions, and shuffling, are evaluated through output behavior, layerwise representations, and attention-head function. Behavioral comparisons span four GPT-2 and two Qwen2.5 checkpoints; head-level analysis focuses on GPT-2. Gradient-guided HotFlip substitutions are compared with random substitutions at the same edit rate to separate targeted disruption from the amount of corruption. The takeaway Different perturbations leave different internal signatures, and HotFlip is more disruptive than matched random edits in the tested settings. Patterns are only partly consistent across checkpoints. Robustness is therefore better understood through complementary behavioral and internal measurements than through a single output score or representation metric.",
+                "Sep 2026 How Perturbations Propagate: A Multi-Level Analysis of Robustness in Large Language Models EleutherAI NeurIPS 2026 Interpscience Workshop with Emily Liu et al. GitHub Official arXiv Poster The idea A typo changes the form of individual words, while shuffling changes their order and context. Both can hurt predictions, but the disruption can begin at different depths and affect different attention functions. Tracking the path from altered input to hidden states to output reveals distinctions that a final accuracy or loss score misses. Tracing disruption through the model Six perturbations, including character edits, token substitutions, and shuffling, are evaluated through output behavior, layerwise representations, and attention-head function. Behavioral comparisons span four GPT-2 and two Qwen2.5 checkpoints; head-level analysis focuses on GPT-2. Gradient-guided HotFlip substitutions are compared with random substitutions at the same edit rate to separate targeted disruption from the amount of corruption. The takeaway Different perturbations leave different internal signatures, and HotFlip is more disruptive than matched random edits in the tested settings. Patterns are only partly consistent across checkpoints. Robustness is therefore better understood through complementary behavioral and internal measurements than through a single output score or representation metric.",
               className: "paper-showcase",
               content: (
                 <article className={"paper-row"}>
@@ -331,6 +331,15 @@ export function ProjectsContent() {
                           rel={"noopener"}
                         >
                           {"arXiv"}
+                        </ResourceLink>
+                        <ResourceLink
+                          href={
+                            "https://drive.google.com/file/d/11OKRU6bSCd1Ban8yKU_vT5-xd1LCGTuq/view?usp=sharing"
+                          }
+                          target={"_blank"}
+                          rel={"noopener"}
+                        >
+                          {"Poster"}
                         </ResourceLink>
                       </>
                     }
