@@ -1,3 +1,4 @@
+import { ArticleContents } from "@/components/article-contents";
 import type { ReactNode } from "react";
 import { renderToString } from "katex";
 import "katex/dist/katex.min.css";
@@ -182,7 +183,8 @@ function renderBlock(block: Block, index: number): ReactNode {
 
 export function MidtermArticle() {
   return (
-    <main className="page writing-page">
+    <main className="page writing-page writing-layout">
+      <ArticleContents />
       <article
         className={`page-shell writing-post-shell writing-content ${styles.article}`}
       >

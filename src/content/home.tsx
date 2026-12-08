@@ -14,12 +14,11 @@ export function HomeContent() {
         >
           {" "}
           <h1 className="intro-greeting" id="profile-title">
-            Hi! I’m Dun Li.
+            hi! i’m dun li.
           </h1>{" "}
+          <p>my life goal is to push the frontier of intelligence.</p>
           <p className="intro-current">
-            {
-              "I’m currently an R&D engineer building video diffusion infra at "
-            }
+            {"right now, i'm an r&d engineer building video diffusion infra at "}
             <a
               className={"about-org"}
               href={"https://www.trychert.com/"}
@@ -33,9 +32,9 @@ export function HomeContent() {
                 alt={""}
                 loading="lazy"
               />
-              {"Chert (YC P26)"}
+              {"chert (yc p26)"}
             </a>
-            {", working on robotics manipulation via RSI at "}
+            {", working on robotics manipulation via rsi at "}
             <a
               className={"about-org"}
               href={"https://www.tsinghua.edu.cn/en/"}
@@ -49,9 +48,9 @@ export function HomeContent() {
                 width={16}
                 height={16}
               />
-              {"Tsinghua"}
+              {"tsinghua"}
             </a>
-            {", WAM interp at "}
+            {", wam interp at "}
             <a
               className={"about-org"}
               href={"https://eleuther.ai/soar/"}
@@ -66,7 +65,7 @@ export function HomeContent() {
                 width={16}
                 height={16}
               />
-              {"EleutherAI"}
+              {"eleutherai"}
             </a>
             {", and post-training eval and optimisation at "}
             <a
@@ -82,32 +81,32 @@ export function HomeContent() {
                 width={16}
                 height={16}
               />
-              {"UniverseTBD"}
+              {"universetbd"}
             </a>
             {"."}
           </p>{" "}
           <p>
-            {"Growing up in Malaysia, my "}
+            {"my "}
             <Link href="/about/#more-about-me" className="journey-link">
               {"journey"}
             </Link>
             {
-              " began at 10 with hacking games and jailbreaking phones. I'm currently working in physical AI & post-training optimisation, with "
+              " began at 10 with hacking games and jailbreaking phones. i'm currently working in physical ai & post-training optimisation, with "
             }
             <Link href={"/projects/"}>{"publications"}</Link>
-            {" at NeurIPS, AACL, and EACL."}
+            {" at neurips, aacl, and eacl."}
           </p>{" "}
-          <p className={"intro-highlights-lead"}>{"Previously, I:"}</p>{" "}
+          <p className={"intro-highlights-lead"}>{"previously, i:"}</p>{" "}
           <ul className={"intro-highlights"}>
             {" "}
             <li>
-              {"Represented Malaysia at the "}
+              {"represented malaysia at the "}
               <a
                 href={"https://ioaastrophysics.org/"}
                 target={"_blank"}
                 rel={"noopener"}
               >
-                {"Intl. Olympiad of Astronomy & Astrophysics (IOAA)"}
+                {"intl. olympiad of astronomy & astrophysics (ioaa)"}
               </a>
               {" and "}
               <a
@@ -115,18 +114,18 @@ export function HomeContent() {
                 target={"_blank"}
                 rel={"noopener"}
               >
-                {"Intl. Astronomy Olympiad (IAO)"}
+                {"intl. astronomy olympiad (iao)"}
               </a>
               {"."}
             </li>{" "}
             <li>
-              {"Founded "}
+              {"founded "}
               <a
                 href={"https://myresearchguide.org/"}
                 target={"_blank"}
                 rel={"noopener"}
               >
-                {"MYResearchGuide"}
+                {"myresearchguide"}
               </a>
               {" and the "}
               <a
@@ -134,12 +133,12 @@ export function HomeContent() {
                 target={"_blank"}
                 rel={"noopener"}
               >
-                {"Malaysia Science Scholar’s Programme"}
+                {"malaysia science scholar’s programme"}
               </a>
               {" to make research opportunities more accessible."}
             </li>{" "}
             <li>
-              {"Did research at "}
+              {"did research at "}
               <a
                 className={"about-org"}
                 href={"https://en.sjtu.edu.cn/"}
@@ -154,7 +153,7 @@ export function HomeContent() {
                   width={16}
                   height={16}
                 />
-                {"Shanghai Jiao Tong Uni."}
+                {"shanghai jiao tong uni."}
               </a>
               {", the "}
               <a
@@ -171,7 +170,7 @@ export function HomeContent() {
                   width={16}
                   height={16}
                 />
-                {"Uni. of Maryland"}
+                {"uni. of maryland"}
               </a>
               {", "}
               <a
@@ -188,7 +187,7 @@ export function HomeContent() {
                   width={16}
                   height={16}
                 />
-                {"Metacreation Lab"}
+                {"metacreation lab"}
               </a>
               {", and "}
               <a
@@ -204,7 +203,7 @@ export function HomeContent() {
                   width={16}
                   height={16}
                 />
-                {"SEACrowd"}
+                {"seacrowd"}
               </a>
               {"."}
             </li>{" "}
@@ -214,7 +213,7 @@ export function HomeContent() {
 
       <nav className={"social-links"} aria-label={"External links"}>
         {" "}
-        <a href={"mailto:dunlinmy88@gmail.com"}>{"Email"}</a>{" "}
+        <a href={"mailto:dunlinmy88@gmail.com"}>{"email"}</a>{" "}
         <a
           href={
             "https://docs.google.com/document/d/1GGPG1R-ieZixVmeLvklmSXJkOLpN7ZH7Nxp0hMCjDuc/edit?usp=sharing"
@@ -222,28 +221,28 @@ export function HomeContent() {
           target={"_blank"}
           rel={"noopener"}
         >
-          {"Resume"}
+          {"resume"}
         </a>{" "}
         <a
           href={"https://www.linkedin.com/in/dun-li-chan-6b3095269/"}
           target={"_blank"}
           rel={"noopener"}
         >
-          {"LinkedIn"}
+          {"linkedin"}
         </a>{" "}
         <a
           href={"https://github.com/ehdunhackme"}
           target={"_blank"}
           rel={"noopener"}
         >
-          {"GitHub"}
+          {"github"}
         </a>{" "}
         <a
           href={"https://scholar.google.com/citations?user=UOYqiG4AAAAJ"}
           target={"_blank"}
           rel={"noopener"}
         >
-          {"Google Scholar"}
+          {"google scholar"}
         </a>{" "}
         <a
           href={"https://x.com/dunlichan"}
@@ -251,14 +250,14 @@ export function HomeContent() {
           rel={"noopener"}
           aria-label={"X profile"}
         >
-          {"X"}
+          {"x"}
         </a>{" "}
         <a
           href={"https://calendly.com/dunlinmy88/30min"}
           target={"_blank"}
           rel={"noopener"}
         >
-          {"Book a Call"}
+          {"book a call"}
         </a>{" "}
       </nav>
     </main>

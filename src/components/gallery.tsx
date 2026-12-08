@@ -1,6 +1,6 @@
 "use client";
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 type Photo = { src: string; full: string; alt: string };
 export function Gallery({ label, items }: { label: string; items: Photo[] }) {
@@ -9,6 +9,13 @@ export function Gallery({ label, items }: { label: string; items: Photo[] }) {
   const [index, setIndex] = useState(0);
   const [photo, setPhoto] = useState<Photo | null>(null);
   const [loop, setLoop] = useState(false);
+  const [playing, setPlaying] = useState(true);
+  const autoplay = useRef(true);
+  const targetIndex = useRef<number | null>(null);
+  const settleTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
+    undefined,
+  );
+  const trackId = useId();
   const pausedUntil = useRef(0);
   const hovered = useRef(false);
   const photoOpen = useRef(false);
@@ -26,7 +33,7 @@ export function Gallery({ label, items }: { label: string; items: Photo[] }) {
     let frame = 0,
       last = 0,
       visible = false,
-      position = 0;
+      position = el.scrollLeft;
     const tick = (time: number) => {
       frame = 0;
       const elapsed = last ? Math.min(time - last, 50) : 0;
@@ -35,6 +42,7 @@ export function Gallery({ label, items }: { label: string; items: Photo[] }) {
         visible &&
         !document.hidden &&
         !el.closest("[hidden]") &&
+        autoplay.current &&
         !hovered.current &&
         !photoOpen.current &&
         !el.matches(":focus-within") &&
@@ -56,7 +64,13 @@ export function Gallery({ label, items }: { label: string; items: Photo[] }) {
       schedule();
     };
     const schedule = () => {
-      if (visible && canLoop && !document.hidden && !reduced.matches) {
+      if (
+        visible &&
+        canLoop &&
+        autoplay.current &&
+        !document.hidden &&
+        !reduced.matches
+      ) {
         if (!frame) frame = requestAnimationFrame(tick);
       } else {
         cancelAnimationFrame(frame);
@@ -79,15 +93,17 @@ export function Gallery({ label, items }: { label: string; items: Photo[] }) {
     document.addEventListener("visibilitychange", schedule);
     return () => {
       cancelAnimationFrame(frame);
+      el.classList.remove("is-auto-scrolling");
       observer.disconnect();
       media.removeEventListener("change", resize);
       reduced.removeEventListener("change", schedule);
       document.removeEventListener("visibilitychange", schedule);
     };
-  }, [items.length]);
+  }, [items.length, playing]);
   useEffect(
     () => () => {
       clearTimeout(closeTimer.current);
+      clearTimeout(settleTimer.current);
       if (photoOpen.current) {
         document.body.style.cssText = savedBody.current;
         window.scrollTo({ top: savedScroll.current, behavior: "instant" });
@@ -95,11 +111,28 @@ export function Gallery({ label, items }: { label: string; items: Photo[] }) {
     },
     [],
   );
+  function playback(enabled: boolean) {
+    autoplay.current = enabled;
+    setPlaying(enabled);
+  }
+  function pauseForInteraction() {
+    playback(false);
+    targetIndex.current = null;
+    clearTimeout(settleTimer.current);
+  }
   function move(direction: number) {
     const el = track.current!;
+    playback(false);
     pausedUntil.current = performance.now() + 1800;
     el.classList.remove("is-auto-scrolling");
-    const next = (index + direction + items.length) % items.length;
+    const next =
+      ((targetIndex.current ?? index) + direction + items.length) %
+      items.length;
+    targetIndex.current = next;
+    clearTimeout(settleTimer.current);
+    settleTimer.current = setTimeout(() => {
+      targetIndex.current = null;
+    }, 600);
     const target = el.children[next] as HTMLElement;
     const first = el.children[0] as HTMLElement;
     el.scrollTo({
@@ -158,13 +191,16 @@ export function Gallery({ label, items }: { label: string; items: Photo[] }) {
     >
       <div
         ref={track}
+        id={trackId}
         className="timeline-gallery-track"
         tabIndex={0}
         aria-label={label}
         onPointerDown={() => {
+          pauseForInteraction();
           pausedUntil.current = performance.now() + 3000;
         }}
         onWheel={() => {
+          pauseForInteraction();
           pausedUntil.current = performance.now() + 1800;
         }}
         onKeyDown={(event) => {
@@ -179,7 +215,8 @@ export function Gallery({ label, items }: { label: string; items: Photo[] }) {
           const b = el.children[1] as HTMLElement;
           if (a && b) {
             const step = b.offsetLeft - a.offsetLeft;
-            if (step) setIndex(Math.round(el.scrollLeft / step) % items.length);
+            if (step && targetIndex.current === null)
+              setIndex(Math.round(el.scrollLeft / step) % items.length);
           }
         }}
       >
@@ -205,27 +242,80 @@ export function Gallery({ label, items }: { label: string; items: Photo[] }) {
       </div>
       <div
         className="timeline-gallery-controls"
+        role="group"
         aria-label={`${label} controls`}
       >
-        <button
-          className="timeline-gallery-control"
-          type="button"
-          aria-label="Previous image"
-          onClick={() => move(-1)}
-        >
-          ←
-        </button>
-        <span className="timeline-gallery-position" aria-live="off">
-          {index + 1} / {items.length}
-        </span>
-        <button
-          className="timeline-gallery-control"
-          type="button"
-          aria-label="Next image"
-          onClick={() => move(1)}
-        >
-          →
-        </button>
+        {loop && (
+          <button
+            className="timeline-gallery-playback"
+            type="button"
+            aria-label={playing ? "Pause slideshow" : "Play slideshow"}
+            aria-controls={trackId}
+            onClick={() => playback(!playing)}
+          >
+            <svg
+              width="13"
+              height="13"
+              viewBox="0 0 16 16"
+              fill="currentColor"
+              aria-hidden="true"
+            >
+              {playing ? (
+                <path d="M4 3h2v10H4zm6 0h2v10h-2z" />
+              ) : (
+                <path d="M5 2.5 13 8l-8 5.5z" />
+              )}
+            </svg>
+            {playing ? "Pause" : "Play"}
+          </button>
+        )}
+        <div className="timeline-gallery-navigation">
+          <button
+            className="timeline-gallery-control"
+            type="button"
+            aria-label="Previous image"
+            aria-controls={trackId}
+            onClick={() => move(-1)}
+          >
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="m11 5-5 5 5 5M6 10h10" />
+            </svg>
+          </button>
+          <span className="timeline-gallery-position" aria-live="off">
+            {index + 1} / {items.length}
+          </span>
+          <button
+            className="timeline-gallery-control"
+            type="button"
+            aria-label="Next image"
+            aria-controls={trackId}
+            onClick={() => move(1)}
+          >
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="m9 5 5 5-5 5M4 10h10" />
+            </svg>
+          </button>
+        </div>
       </div>
       <dialog
         ref={dialog}

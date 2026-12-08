@@ -1,0 +1,270 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+
+type Point = {
+  x: number;
+  y: number;
+  originX: number;
+  originY: number;
+  phase: number;
+};
+
+export function AmbientNetwork({
+  paused,
+  route,
+}: {
+  paused: boolean;
+  route: string;
+}) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const pausedRef = useRef(paused);
+  const syncMotionRef = useRef<() => void>(() => {});
+
+  useEffect(() => {
+    pausedRef.current = paused;
+    syncMotionRef.current();
+  }, [paused]);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const ctx = canvas?.getContext("2d");
+    if (!canvas || !ctx) return;
+
+    const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+    const finePointer = matchMedia("(min-width: 601px) and (pointer: fine)");
+    const shell = canvas.closest(".site-shell")!;
+    const main = shell.querySelector("main");
+    const header = shell.querySelector(".site-header");
+    let width = 0;
+    let height = 0;
+    let points: Point[] = [];
+    let protectedAreas: DOMRect[] = [];
+    let geometryDirty = true;
+    let frame = 0;
+    let previousTime = 0;
+    let elapsed = 0;
+    const pointer = { x: -1000, y: -1000 };
+    const layoutSeed =
+      (crypto.getRandomValues(new Uint32Array(1))[0] % 2147483646) + 1;
+    const still = () =>
+      pausedRef.current || reducedMotion.matches || !finePointer.matches;
+
+    const measure = () => {
+      protectedAreas = [main, header]
+        .filter((element): element is Element => !!element)
+        .map((element) => element.getBoundingClientRect());
+      geometryDirty = false;
+    };
+
+    const resize = () => {
+      width = document.documentElement.clientWidth;
+      height = window.innerHeight;
+      const scale = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(width * scale);
+      canvas.height = Math.round(height * scale);
+      ctx.setTransform(scale, 0, 0, scale, 0, 0);
+      measure();
+      const columns = Math.ceil(width / 160);
+      const rows = Math.ceil(height / 145);
+      let seed = layoutSeed;
+      const random = () => {
+        seed = (seed * 16807) % 2147483647;
+        return (seed - 1) / 2147483646;
+      };
+      points = Array.from(
+        { length: Math.min(columns * rows, 120) },
+        (_, index) => {
+          const x =
+            (((index % columns) + 0.12 + random() * 0.76) * width) / columns;
+          const y =
+            ((Math.floor(index / columns) + 0.12 + random() * 0.76) * height) /
+            rows;
+          return {
+            x,
+            y,
+            originX: x,
+            originY: y,
+            phase: random() * Math.PI * 2,
+          };
+        },
+      );
+      paint();
+    };
+
+    const paint = () => {
+      if (geometryDirty) measure();
+      ctx.clearRect(0, 0, width, height);
+      const interactive = !still();
+      const pointerInText = protectedAreas.some(
+        (rect) =>
+          pointer.x > rect.left - 20 &&
+          pointer.x < rect.right + 20 &&
+          pointer.y > rect.top - 20 &&
+          pointer.y < rect.bottom + 20,
+      );
+      const reaches = points.map((point) =>
+        interactive && !pointerInText
+          ? Math.max(
+              0,
+              1 - Math.hypot(point.x - pointer.x, point.y - pointer.y) / 190,
+            )
+          : 0,
+      );
+
+      points.forEach((point, index) => {
+        // A bounded number of neighbours avoids a dense mesh behind the page.
+        const neighbours = points
+          .slice(index + 1)
+          .map((other, offset) => ({
+            other,
+            index: index + offset + 1,
+            distance: Math.hypot(point.x - other.x, point.y - other.y),
+          }))
+          .filter(({ distance }) => distance < 210)
+          .sort((a, b) => a.distance - b.distance)
+          .slice(0, 3);
+        neighbours.forEach(({ other, index: otherIndex, distance }) => {
+          const proximity = Math.max(reaches[index], reaches[otherIndex]);
+          ctx.strokeStyle = `rgba(255, 255, 255, ${0.22 * (1 - distance / 250) + proximity * 0.28})`;
+          ctx.lineWidth = 0.65;
+          ctx.beginPath();
+          ctx.moveTo(point.x, point.y);
+          ctx.lineTo(other.x, other.y);
+          ctx.stroke();
+          if ((index + otherIndex) % 9 === 0 && interactive) {
+            const travel = (elapsed * 0.14 + point.phase / (Math.PI * 2)) % 1;
+            ctx.fillStyle = `rgba(255, 255, 255, ${Math.sin(travel * Math.PI) * 0.48})`;
+            ctx.beginPath();
+            ctx.arc(
+              point.x + (other.x - point.x) * travel,
+              point.y + (other.y - point.y) * travel,
+              1.2,
+              0,
+              Math.PI * 2,
+            );
+            ctx.fill();
+          }
+        });
+        const reach = reaches[index];
+        ctx.fillStyle = `rgba(255, 255, 255, ${0.38 + reach * 0.5})`;
+        ctx.beginPath();
+        ctx.arc(point.x, point.y, index % 4 === 0 ? 1.8 : 1.1, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      if (interactive && !pointerInText) {
+        points
+          .map((point, index) => ({ point, reach: reaches[index] }))
+          .filter(({ reach }) => reach > 0)
+          .sort((a, b) => b.reach - a.reach)
+          .slice(0, 3)
+          .forEach(({ point, reach }) => {
+            ctx.strokeStyle = `rgba(255, 255, 255, ${reach * 0.32})`;
+            ctx.beginPath();
+            ctx.moveTo(point.x, point.y);
+            ctx.lineTo(pointer.x, pointer.y);
+            ctx.stroke();
+          });
+      }
+
+      // Keep the reading column clear while connections surround it.
+      ctx.save();
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.fillStyle = "#000";
+      ctx.shadowColor = "#000";
+      ctx.shadowBlur = 24;
+      protectedAreas.forEach((rect) => {
+        ctx.fillRect(
+          rect.left - 18,
+          rect.top - 16,
+          rect.width + 36,
+          rect.height + 32,
+        );
+      });
+      ctx.restore();
+    };
+
+    const tick = (time: number) => {
+      frame = requestAnimationFrame(tick);
+      if (time - previousTime < 32) return;
+      const delta = Math.min((time - previousTime) / 1000, 0.05);
+      previousTime = time;
+      elapsed += delta;
+      const ease = 1 - Math.exp(-delta * 4);
+      points.forEach((point) => {
+        const dx = point.originX - pointer.x;
+        const dy = point.originY - pointer.y;
+        const distance = Math.hypot(dx, dy);
+        const push = Math.max(0, 1 - distance / 160) * 24;
+        const targetX =
+          point.originX +
+          Math.sin(elapsed * 0.16 + point.phase) * 9 +
+          (dx / (distance || 1)) * push;
+        const targetY =
+          point.originY +
+          Math.cos(elapsed * 0.12 + point.phase) * 12 +
+          (dy / (distance || 1)) * push;
+        point.x += (targetX - point.x) * ease;
+        point.y += (targetY - point.y) * ease;
+      });
+      paint();
+    };
+    const syncMotion = () => {
+      cancelAnimationFrame(frame);
+      previousTime = performance.now();
+      paint();
+      if (!document.hidden && !still()) frame = requestAnimationFrame(tick);
+    };
+    syncMotionRef.current = syncMotion;
+    const move = (event: PointerEvent) => {
+      if (event.pointerType === "touch" || still()) return;
+      pointer.x = event.clientX;
+      pointer.y = event.clientY;
+    };
+    const leave = () => {
+      pointer.x = -1000;
+      pointer.y = -1000;
+    };
+    const updateGeometry = () => {
+      geometryDirty = true;
+      if (still()) paint();
+    };
+    const observer = new ResizeObserver(updateGeometry);
+    [main, header].forEach((element) => {
+      if (element) observer.observe(element);
+    });
+    resize();
+    syncMotion();
+    window.addEventListener("resize", resize);
+    window.addEventListener("scroll", updateGeometry, { passive: true });
+    window.addEventListener("pointermove", move, { passive: true });
+    document.addEventListener("pointerleave", leave);
+    window.addEventListener("blur", leave);
+    document.addEventListener("visibilitychange", syncMotion);
+    reducedMotion.addEventListener("change", syncMotion);
+    finePointer.addEventListener("change", syncMotion);
+    return () => {
+      syncMotionRef.current = () => {};
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      window.removeEventListener("resize", resize);
+      window.removeEventListener("scroll", updateGeometry);
+      window.removeEventListener("pointermove", move);
+      document.removeEventListener("pointerleave", leave);
+      window.removeEventListener("blur", leave);
+      document.removeEventListener("visibilitychange", syncMotion);
+      reducedMotion.removeEventListener("change", syncMotion);
+      finePointer.removeEventListener("change", syncMotion);
+    };
+  }, [route]);
+
+  return (
+    <canvas
+      key={route}
+      className="ambient-network"
+      ref={canvasRef}
+      aria-hidden="true"
+    />
+  );
+}

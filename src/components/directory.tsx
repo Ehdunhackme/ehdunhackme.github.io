@@ -5,6 +5,7 @@ import { useCardFocus } from "@/components/focus-scope";
 type Entry = {
   id: string;
   searchText: string;
+  category?: string;
   className?: string;
   content: React.ReactNode;
 };
@@ -27,13 +28,18 @@ export function Directory({
   kind,
   heading,
   groups,
+  categories = [],
 }: {
   kind: "projects" | "writings";
   heading: React.ReactNode;
   groups: Group[];
+  categories?: { id: string; label: string }[];
 }) {
   const [query, setQuery] = useState("");
-  const [view, setView] = useState<"detailed" | "compact">("detailed");
+  const [category, setCategory] = useState<string | null>(null);
+  const [view, setView] = useState<"detailed" | "compact">(
+    kind === "projects" ? "detailed" : "compact",
+  );
   const [chapter, setChapter] = useState<{ id: string; anchor: string | null }>(
     {
       id: groups[0].id,
@@ -51,7 +57,7 @@ export function Directory({
   useCardFocus(
     results,
     ".paper-list > li, .writing-card-list > li",
-    `${query}:${view}:${chapter.id}`,
+    `${query}:${view}:${chapter.id}:${category}`,
   );
 
   // Keep existing section, heading, and individual project URLs working.
@@ -130,7 +136,7 @@ export function Directory({
       ],
       { duration: 200, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
     );
-  }, [view]);
+  }, [view, category]);
 
   useLayoutEffect(() => () => transition.current?.cancel(), []);
 
@@ -165,7 +171,17 @@ export function Directory({
   };
   const words = normalize(query).split(/\s+/).filter(Boolean);
   const matches = (entry: Entry) =>
-    words.every((word) => normalize(entry.searchText).includes(word));
+    (!category || entry.category === category) &&
+    words.every((word) =>
+      normalize(`${entry.searchText} ${entry.category ?? ""}`).includes(word),
+    );
+  const changeCategory = (next: string | null) => {
+    if (next === category) return;
+    transition.current?.cancel();
+    requestedView.current = view;
+    revealNextView.current = true;
+    setCategory(next);
+  };
   const total = groups.reduce(
     (count, group) => count + group.entries.length,
     0,
@@ -181,7 +197,7 @@ export function Directory({
   const id = projects ? "project-search" : "writing-search";
   return (
     <main
-      className={`directory-page${projects ? " project-board paper-showcase-scope" : ""}`}
+      className={`directory-page${projects ? " project-board paper-showcase-scope" : " writing-archive"}`}
       data-directory-search=""
       data-view={view}
     >
@@ -241,23 +257,6 @@ export function Directory({
         >
           <button
             type="button"
-            aria-label="Detailed view"
-            title="Detailed view"
-            aria-pressed={view === "detailed"}
-            onClick={() => changeView("detailed")}
-          >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.6"
-              aria-hidden="true"
-            >
-              <path d="M4 6h16M4 10h16M4 14h16M4 18h16" />
-            </svg>
-          </button>
-          <button
-            type="button"
             aria-label="Compact view"
             title="Compact view"
             aria-pressed={view === "compact"}
@@ -273,6 +272,23 @@ export function Directory({
               <path d="M4 7h16M4 17h10" />
             </svg>
           </button>
+          <button
+            type="button"
+            aria-label="Detailed view"
+            title="Detailed view"
+            aria-pressed={view === "detailed"}
+            onClick={() => changeView("detailed")}
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              aria-hidden="true"
+            >
+              <path d="M4 6h16M4 10h16M4 14h16M4 18h16" />
+            </svg>
+          </button>
         </div>
         <span
           className="directory-search-status"
@@ -280,10 +296,39 @@ export function Directory({
           aria-live="polite"
           aria-atomic="true"
         >
-          {words.length ? `${count} of ${total}` : total}{" "}
+          {words.length || category ? `${count} of ${total}` : total}{" "}
           {total === 1 ? "entry" : "entries"}
         </span>
       </form>
+      {categories.length > 0 && (
+        <div
+          className="writing-category-filters"
+          role="group"
+          aria-label="Writing categories"
+        >
+          <button
+            type="button"
+            aria-pressed={category === null}
+            onClick={() => changeCategory(null)}
+          >
+            All
+          </button>
+          {categories.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              data-category={item.id}
+              aria-pressed={category === item.id}
+              onClick={() =>
+                changeCategory(category === item.id ? null : item.id)
+              }
+            >
+              <span className="writing-category-swatch" aria-hidden="true" />
+              {item.label}
+            </button>
+          ))}
+        </div>
+      )}
       <div
         ref={workspace}
         className={projects ? "project-workspace" : undefined}
@@ -351,6 +396,7 @@ export function Directory({
                     key={entry.id}
                     id={entry.id}
                     className={entry.className}
+                    data-category={entry.category}
                     hidden={!matches(entry)}
                   >
                     {entry.content}

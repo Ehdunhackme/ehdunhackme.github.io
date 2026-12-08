@@ -71,86 +71,6 @@ export function ProjectsContent() {
           navigationLabel: "Publications",
           entries: [
             {
-              id: "asteroid-detection",
-              searchText:
-                "Ongoing Identification of Faint Near-Earth Asteroid Streak Candidates Using a Three-Channel Deep-Learning Pipeline. Shanghai Jiao Tong University · University of Maryland Drafting for journal submission Advised by Dr. Quanzhi Ye & Yiyang Guo ",
-              className: "paper-showcase paper-showcase--text",
-              content: (
-                <article className={"paper-row"}>
-                  <div className={"paper-info"}>
-                    <strong>
-                      {
-                        "Identification of Faint Near-Earth Asteroid Streak Candidates Using a Three-Channel Deep-Learning Pipeline."
-                      }
-                    </strong>
-                    <div className="paper-meta">
-                      <time className={"paper-date"}>{"Ongoing"}</time>
-                      <em>{"Drafting for journal submission"}</em>
-                    </div>
-
-                    <span className={"project-affiliation"}>
-                      <img
-                        className={"logo-sjtu"}
-                        src={"/assets/logos/sjtu-square.webp"}
-                        alt={""}
-                        loading="lazy"
-                        width={16}
-                        height={16}
-                      />
-                      <img
-                        className={"logo-maryland"}
-                        src={"/assets/logos/maryland-square.webp"}
-                        alt={""}
-                        loading="lazy"
-                        width={16}
-                        height={16}
-                      />
-                      {"Shanghai Jiao Tong University & University of Maryland"}
-                    </span>
-
-                    <span className={"coauthors"}>
-                      {"Advised by Dr. Quanzhi Ye & Yiyang Guo"}
-                    </span>
-                  </div>
-                </article>
-              ),
-            },
-            {
-              id: "comet-classification",
-              searchText:
-                "Ongoing Feature-Based Comet Classification Pipeline for Zwicky Transient Facility (ZTF) Alert Image Streams. University of Maryland, Department of Astronomy Advised by Dr. Quanzhi Ye ",
-              className: "paper-showcase paper-showcase--text",
-              content: (
-                <article className={"paper-row"}>
-                  <div className={"paper-info"}>
-                    <strong>
-                      {
-                        "Feature-Based Comet Classification Pipeline for Zwicky Transient Facility (ZTF) Alert Image Streams."
-                      }
-                    </strong>
-                    <div className="paper-meta">
-                      <time className={"paper-date"}>{"Ongoing"}</time>
-                    </div>
-
-                    <span className={"project-affiliation"}>
-                      <img
-                        className={"logo-maryland"}
-                        src={"/assets/logos/maryland-square.webp"}
-                        alt={""}
-                        loading="lazy"
-                        width={16}
-                        height={16}
-                      />
-                      {"University of Maryland, Department of Astronomy"}
-                    </span>
-                    <span className={"coauthors"}>
-                      {"Advised by Dr. Quanzhi Ye"}
-                    </span>
-                  </div>
-                </article>
-              ),
-            },
-            {
               id: "platonic-representation",
               searchText:
                 "Sep 2026 Shared Geometry Is Not Shared Physics: A Layerwise Test of the Platonic Representation Hypothesis in Astronomy UniverseTBD NeurIPS 2026 Interpretability for Discovery Workshop with Kshitij Duraphe et al. GitHub Official OpenReview arXiv The idea Two models can group the same galaxies similarly without encoding the same useful physics. Nearby points in representation space may reflect shared visual features rather than redshift or other physical properties. Genuine interchangeability requires more than similar geometry: a predictor trained on one survey should also remain useful when transferred to another. Layerwise alignment and transfer Matched optical images, infrared images, and spectra provide a common set of astronomical objects for comparing 36 pretrained models. Across 139 model-survey comparisons, neighborhood alignment measures agreement at different depths. Cross-survey prediction then compares layers chosen for geometric similarity with layers chosen for their ability to predict the target physical property. The takeaway Local alignment appears somewhere in every comparison, but does not generally increase with depth. Geometry-selected layers underperform label-selected layers in the image-transfer tests, and aligned final representations can still fail at redshift transfer. Similar neighborhoods therefore do not establish shared physical information; direct prediction and transfer tests remain necessary.",
@@ -964,8 +884,12 @@ export function ProjectsContent() {
                   <Explanation
                     links={
                       <>
-                        <ResourceLink href="/projects/smollertts/">Demo</ResourceLink>
-                        <ResourceLink href="/writings/smollertts/">Blog</ResourceLink>
+                        <ResourceLink href="/projects/smollertts/">
+                          Demo
+                        </ResourceLink>
+                        <ResourceLink href="/writings/smollertts/">
+                          Blog
+                        </ResourceLink>
                         <ResourceLink
                           href="https://github.com/Ehdunhackme/SmollerTTS"
                           target="_blank"
@@ -1037,7 +961,9 @@ export function ProjectsContent() {
                   <Explanation
                     links={
                       <>
-                        <ResourceLink href={"/projects/chert/"}>{"Demo"}</ResourceLink>
+                        <ResourceLink href={"/projects/chert/"}>
+                          {"Demo"}
+                        </ResourceLink>
                         <ResourceLink
                           href={"https://github.com/cherthq/realtime-research"}
                           target={"_blank"}

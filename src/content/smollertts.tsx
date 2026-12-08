@@ -1,3 +1,4 @@
+import { ArticleContents } from "@/components/article-contents";
 import Link from "next/link";
 import { Equation } from "./article-equation";
 import { BenchmarkFigure, LiveDemo } from "./smollertts-interactive";
@@ -15,7 +16,8 @@ const assets = "/assets/writings/smollertts";
 
 export function SmollerArticle() {
   return (
-    <main className="page writing-page">
+    <main className="page writing-page writing-layout">
+      <ArticleContents />
       <article className={`page-shell writing-post-shell writing-content ${styles.article}`}>
         <header className={styles.header}>
           <h1>SmollerTTS, a <span className={styles.keepTogether}>2.81M-parameter</span> English TTS model</h1>

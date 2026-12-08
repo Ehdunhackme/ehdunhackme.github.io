@@ -1,16 +1,30 @@
 import Link from "next/link";
 import { Directory } from "@/components/directory";
+
+function WritingCategory({ category }: { category: "technical" | "article" }) {
+  return (
+    <span className="writing-category" data-category={category}>
+      <span className="writing-category-swatch" aria-hidden="true" />
+      {category === "technical" ? "Technical" : "Article"}
+    </span>
+  );
+}
+
 export function WritingsContent() {
   return (
     <Directory
       kind="writings"
+      categories={[
+        { id: "technical", label: "Technical" },
+        { id: "article", label: "Article" },
+      ]}
       heading={
         <header className={"card-page-heading"}>
           {" "}
           <div>
-            <h1 className={"editorial-heading"}>{"Writings."}</h1>
+            <h1 className={"editorial-heading"}>{"writings."}</h1>
             <p className={"page-intro"}>
-              {"Some reflections I've picked up along the journey."}
+              {"some reflections i've picked up along the journey."}
             </p>
           </div>{" "}
         </header>
@@ -21,45 +35,75 @@ export function WritingsContent() {
           entries: [
             {
               id: "writing-arcbench",
-              searchText: "SO-101 supervised learning robotics MuJoCo shelf obstacle reach peg placement regression motion planning 22 Nov 2026",
+              category: "technical",
+              searchText:
+                "SO-101 supervised learning robotics MuJoCo shelf obstacle reach peg placement regression motion planning 22 Nov 2026",
               content: (
-                <Link className="writing-section-link" href="/writings/so101-path-learning/">
-                  <span className="writing-year" aria-hidden="true">2026</span>
+                <Link
+                  className="writing-section-link"
+                  href="/writings/so101-path-learning/"
+                >
+                  <span className="writing-year" aria-hidden="true">
+                    2026
+                  </span>
                   <span className="writing-entry-content">
-                    <span className="writing-section-title">Teaching an SO-101 arm with supervised learning</span>
-                    <span className="writing-section-description">I trained an arm to score paths and predict where to grasp a part from its silhouette.</span>
+                    <span className="writing-section-title">
+                      Teaching an SO-101 arm with supervised learning
+                    </span>
+                    <span className="writing-section-description">
+                      I trained an arm to score paths and predict where to grasp
+                      a part from its silhouette.
+                    </span>
                   </span>
                   <span className="writing-section-side">
                     <time className="writing-date" dateTime="2026-11-22">
                       <span className="writing-date-full">22 Nov 2026</span>
-                      <span className="writing-date-short" aria-hidden="true">11/22</span>
+                      <span className="writing-date-short" aria-hidden="true">
+                        11/22
+                      </span>
                     </time>
+                    <WritingCategory category="technical" />
                   </span>
                 </Link>
               ),
             },
             {
               id: "writing-smollertts",
+              category: "technical",
               searchText:
                 "SmollerTTS a 2.81M-parameter voice in the browser English text to speech TTS small model architecture training LJSpeech HiFi-GAN ONNX CPU 19 Nov 2026",
               content: (
-                <Link className="writing-section-link" href="/writings/smollertts/">
-                  <span className="writing-year" aria-hidden="true">2026</span>
+                <Link
+                  className="writing-section-link"
+                  href="/writings/smollertts/"
+                >
+                  <span className="writing-year" aria-hidden="true">
+                    2026
+                  </span>
                   <span className="writing-entry-content">
-                    <span className="writing-section-title">SmollerTTS, a 2.81M-parameter English TTS model</span>
-                    <span className="writing-section-description">Building a small English TTS model, from the training recipe to browser audio and the results so far.</span>
+                    <span className="writing-section-title">
+                      SmollerTTS, a 2.81M-parameter English TTS model
+                    </span>
+                    <span className="writing-section-description">
+                      Building a small English TTS model, from the training
+                      recipe to browser audio and the results so far.
+                    </span>
                   </span>
                   <span className="writing-section-side">
                     <time className="writing-date" dateTime="2026-11-19">
                       <span className="writing-date-full">19 Nov 2026</span>
-                      <span className="writing-date-short" aria-hidden="true">11/19</span>
+                      <span className="writing-date-short" aria-hidden="true">
+                        11/19
+                      </span>
                     </time>
+                    <WritingCategory category="technical" />
                   </span>
                 </Link>
               ),
             },
             {
               id: "writing-midterms-2026",
+              category: "technical",
               searchText:
                 "Modelling the 2026 US Midterm Elections House Senate polling elections statistics benchmark 13 models poll baseline blend all 50 states historical validation uncertainty 8 Nov 2026",
               content: (
@@ -86,12 +130,14 @@ export function WritingsContent() {
                         11/08
                       </span>
                     </time>
+                    <WritingCategory category="technical" />
                   </span>
                 </Link>
               ),
             },
             {
               id: "writing-0",
+              category: "article",
               searchText:
                 "My opinionated guide to starting research early An opinionated guide for high schoolers in Malaysia who want to work on cool research projects early. 19 Sep 2026 ↗︎",
               content: (
@@ -124,6 +170,7 @@ export function WritingsContent() {
                         09/19
                       </span>
                     </time>{" "}
+                    <WritingCategory category="article" />
                   </span>{" "}
                 </Link>
               ),

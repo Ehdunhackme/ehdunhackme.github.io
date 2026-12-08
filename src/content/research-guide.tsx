@@ -1,8 +1,10 @@
+import { ArticleContents } from "@/components/article-contents";
 import Link from "next/link";
 import Image from "next/image";
 export function ResearchGuideContent() {
   return (
-    <main className={"page writing-page"}>
+    <main className={"page writing-page writing-layout"}>
+      <ArticleContents />
       {" "}
       <article className={"page-shell writing-post-shell writing-content"}>
         {" "}

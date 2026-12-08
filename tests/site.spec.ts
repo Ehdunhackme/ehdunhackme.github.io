@@ -53,7 +53,7 @@ test("project content is pre-rendered, searchable, and explanations animate both
   await page.goto("/projects/");
   await page.waitForLoadState("networkidle");
   const entries = page.locator(".paper-list > li");
-  await expect(entries).toHaveCount(17);
+  await expect(entries).toHaveCount(15);
   const search = page.getByRole("searchbox");
   await search.fill("chert");
   await expect(page.locator(".paper-list > li:visible")).toHaveCount(1);
@@ -71,7 +71,7 @@ test("project content is pre-rendered, searchable, and explanations animate both
     page.getByRole("heading", { name: "No matching projects or papers" }),
   ).toBeVisible();
   await search.press("Escape");
-  await expect(page.locator(".paper-list > li:visible")).toHaveCount(10);
+  await expect(page.locator(".paper-list > li:visible")).toHaveCount(8);
   const details = page.locator("#platonic-representation .paper-explanation");
   const toggle = details.getByRole("button", { name: "LLM explanation" });
   const panel = details.locator(".paper-explanation-panel");
@@ -179,13 +179,19 @@ test("directory views preserve search and keep summaries accessible", async ({
   await expect(compact).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator(".writing-card-list > li:visible")).toHaveCount(1);
   await expect(
-    page.locator(".writing-card-list > li:visible .writing-section-description").first(),
+    page
+      .locator(".writing-card-list > li:visible .writing-section-description")
+      .first(),
   ).toBeHidden();
-  await expect(page.locator(".writing-card-list > li:visible .writing-date-short").first()).toBeVisible();
+  await expect(
+    page.locator(".writing-card-list > li:visible .writing-date-short").first(),
+  ).toBeVisible();
   await detailed.click();
   await expect(search).toHaveValue("election");
   await expect(
-    page.locator(".writing-card-list > li:visible .writing-section-description").first(),
+    page
+      .locator(".writing-card-list > li:visible .writing-section-description")
+      .first(),
   ).toBeVisible();
   await search.press("Escape");
   await expect(page.locator(".writing-card-list > li:visible")).toHaveCount(4);

@@ -1,0 +1,173 @@
+.writing-route .writing-page.writing-layout {
+  display: grid;
+  grid-template-columns: 10rem minmax(0, 42rem);
+  column-gap: 3rem;
+  align-items: start;
+  width: min(calc(100% - 4rem), 55rem);
+  max-width: 55rem;
+}
+.writing-layout .writing-post-shell {
+  min-width: 0;
+  width: 100%;
+  max-width: 42rem;
+  margin: 0;
+}
+.writing-route .writing-page .writing-content {
+  font-size: 1rem;
+  line-height: 1.8;
+}
+.writing-route .writing-page .writing-content > header {
+  display: block;
+  margin: 0 0 2rem;
+}
+.writing-route .writing-page .writing-content h1 {
+  margin: 0 0 1rem;
+  font-size: clamp(1.65rem, 3.2vw, 2.125rem);
+  font-weight: 500;
+  line-height: 1.23;
+  letter-spacing: -0.025em;
+  text-wrap: pretty;
+}
+.writing-route .writing-page .writing-content > p {
+  margin: 0 0 1.25rem;
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.8;
+  color: var(--fg);
+}
+.writing-route .writing-page .writing-content > :is(ul, ol) {
+  font-size: 1rem;
+  line-height: 1.8;
+}
+.writing-route .writing-page .writing-content h2 {
+  margin: 2.75rem 0 1rem;
+  font-size: 1.4rem;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: -0.015em;
+}
+.writing-route .writing-page .writing-content h3 {
+  margin: 2rem 0 0.8rem;
+  font-size: 1.125rem;
+  font-weight: 500;
+  line-height: 1.5;
+}
+.writing-layout .writing-content :is(h1, h2, h3) {
+  scroll-margin-top: 2rem;
+}
+.writing-layout .writing-content :is(h1, h2):focus-visible {
+  outline: 1px solid var(--muted);
+  outline-offset: 6px;
+}
+.writing-layout .writing-post-date {
+  margin-bottom: 0;
+}
+.article-contents {
+  position: sticky;
+  top: 2rem;
+  max-height: calc(100svh - 4rem);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #333 transparent;
+  font-size: 0.775rem;
+  line-height: 1.6;
+}
+.article-contents-desktop > p {
+  margin: 0 0 0.8rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+.article-contents ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.article-contents li {
+  margin: 0;
+}
+.article-contents a[href] {
+  display: block;
+  padding: 0.35rem 0 0.35rem 0.7rem;
+  border-left: 1px solid transparent;
+  color: var(--muted) !important;
+  text-decoration: none;
+  transition:
+    color 160ms ease,
+    border-color 160ms ease;
+}
+.article-contents a[href]:is(:hover, :focus-visible, [aria-current]) {
+  color: var(--strong) !important;
+}
+.article-contents a[aria-current] {
+  border-color: var(--strong);
+}
+.article-contents a:focus-visible,
+.article-contents-mobile summary:focus-visible {
+  outline: 1px solid var(--strong);
+  outline-offset: 3px;
+}
+.article-contents-mobile {
+  display: none;
+}
+@media (max-width: 1050px) {
+  .writing-route .writing-page.writing-layout {
+    grid-template-columns: minmax(0, 1fr);
+    width: min(calc(100% - 2.5rem), 42rem);
+    padding-top: 2.25rem;
+  }
+  .article-contents {
+    position: static;
+    max-height: none;
+    overflow: visible;
+    margin-bottom: 2rem;
+  }
+  .article-contents-desktop {
+    display: none;
+  }
+  .article-contents-mobile {
+    display: block;
+  }
+  .article-contents-mobile summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 44px;
+    list-style: none;
+    cursor: pointer;
+    color: var(--muted);
+    border-bottom: 1px solid var(--line);
+  }
+  .article-contents-mobile summary::-webkit-details-marker {
+    display: none;
+  }
+  .article-contents-mobile summary::before,
+  .article-contents-mobile[open] summary::before {
+    content: none;
+  }
+  .article-contents-mobile[open] summary svg {
+    transform: rotate(180deg);
+  }
+  .article-contents-mobile nav {
+    padding: 0.5rem 0;
+  }
+  .article-contents-mobile a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+@media (max-width: 600px) {
+  .writing-route .writing-page .writing-content > p,
+  .writing-route .writing-page .writing-content > :is(ul, ol) {
+    font-size: 0.9375rem;
+  }
+  .writing-route .writing-page .writing-content h2 {
+    font-size: 1.25rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .article-contents a[href] {
+    transition: none;
+  }
+}

@@ -51,6 +51,24 @@
   --project-link-color: #2563eb;
   --project-link-hover: #1d4ed8;
 }
+.project-board
+  :is(
+    .card-page-heading,
+    .project-index,
+    .directory-group-title,
+    .directory-search label,
+    .directory-search-clear,
+    .directory-search-status,
+    .directory-search-empty,
+    .paper-actions a,
+    .paper-actions button,
+    .paper-explanation-body dt
+  ) {
+  text-transform: lowercase;
+}
+.project-board .directory-search input::placeholder {
+  text-transform: lowercase;
+}
 html.dark .project-board {
   --project-link-color: #8ab4ff;
   --project-link-hover: #b4ceff;
@@ -88,6 +106,9 @@ html.dark .project-board {
   color: var(--muted);
   text-transform: none;
   letter-spacing: 0;
+}
+.project-board .paper-meta .paper-date {
+  text-transform: lowercase;
 }
 .paper-showcase-scope .paper-showcase .project-affiliation {
   display: block;
@@ -223,7 +244,35 @@ html.dark .project-board {
   grid-column: 1;
 }
 
-/* Writing is an archive: title and date first, description beneath. */
+/* A compact archive with a category key beside dated titles. */
+.writing-archive {
+  display: grid;
+  min-height: 0;
+  grid-template-columns: 8rem minmax(0, 1fr);
+  column-gap: 2rem;
+  align-content: start;
+}
+.writing-archive > .card-page-heading {
+  grid-column: 1 / -1;
+}
+.directory-page.writing-archive > .directory-search {
+  grid-column: 2;
+  margin: 1.75rem 0 1rem;
+}
+.writing-archive > .writing-category-filters {
+  grid-column: 1;
+  grid-row: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  margin: 0;
+}
+.writing-archive > .writing-category-filters + div {
+  grid-column: 2;
+  grid-row: 3;
+  min-width: 0;
+}
 .writing-list.writing-card-list {
   margin: 0;
   padding: 0;
@@ -234,41 +283,114 @@ html.dark .project-board {
   margin: 0;
   border: 0;
 }
-.writing-card-list > li:not([hidden]) ~ li:not([hidden]) {
-  border-top: 1px solid var(--line);
-}
 .writing-card-list .writing-section-link,
 .writing-card-list .writing-section-link:is(:hover, :focus-visible) {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: 5.75rem minmax(0, 1fr);
   align-items: baseline;
   width: 100%;
-  gap: 0.25rem 1rem;
+  gap: 0.3rem 0.75rem;
   margin: 0;
-  padding: 1.5rem 0;
+  padding: 0.7rem 0;
   border: 0;
   border-radius: 0;
   background: transparent;
   text-decoration: none;
 }
-.writing-card-list .writing-entry-content {
+.writing-card-list :is(.writing-entry-content, .writing-section-side) {
   display: contents;
 }
 .writing-card-list :is(.writing-year, .writing-date-short) {
   display: none;
 }
 .writing-card-list .writing-section-title {
-  grid-column: 1;
+  grid-column: 2;
   grid-row: 1;
+  justify-self: start;
+  padding: 0.2rem 0.45rem;
+  color: var(--fg-strong);
+  background: color-mix(in srgb, var(--category-fill) 34%, transparent);
+  font-size: 0.9rem;
+  font-weight: 450;
+  line-height: 1.65;
   text-decoration: none;
+  transition:
+    background-color 180ms ease,
+    transform 180ms ease;
 }
-.writing-card-list .writing-section-side {
-  grid-column: 1;
-  grid-row: 2;
-  align-items: flex-start;
-  text-align: left;
+.writing-section-link:is(:hover, :focus-visible) .writing-section-title {
+  background: color-mix(in srgb, var(--category-fill) 70%, transparent);
+  transform: translateX(3px);
+}
+.writing-card-list .writing-category {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.writing-category,
+.writing-category-filters button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--muted);
+  font:
+    400 0.75rem/1.65 var(--font-geist),
+    Arial,
+    sans-serif;
+  white-space: nowrap;
+}
+[data-category="technical"] {
+  --category-color: #6f9bc9;
+  --category-fill: #26384c;
+}
+[data-category="article"] {
+  --category-color: #a28bbd;
+  --category-fill: #352c40;
+}
+.writing-category-swatch {
+  width: 0.65rem;
+  height: 0.65rem;
+  flex: 0 0 auto;
+  border: 1px solid var(--category-color);
+  background: var(--category-fill);
+}
+.writing-category-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1.5rem;
+  margin: -0.5rem 0 0.75rem;
+}
+.writing-category-filters button {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  cursor: pointer;
+  transition: color 140ms ease-out;
+}
+.writing-category-filters button[aria-pressed="true"] {
+  color: var(--fg-strong);
+  text-decoration: underline;
+  text-underline-offset: 0.4em;
+  text-decoration-thickness: 1px;
+}
+.writing-category-filters button:is(:hover, :focus-visible) {
+  color: var(--fg-strong);
+}
+.writing-category-filters button:focus-visible {
+  outline: 1px solid var(--muted);
+  outline-offset: 4px;
 }
 .writing-card-list .writing-date {
+  grid-column: 1;
+  grid-row: 1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
   font:
     400 0.8125rem/1.65 var(--font-geist),
     Arial,
@@ -277,10 +399,10 @@ html.dark .project-board {
   letter-spacing: 0;
 }
 .writing-card-list .writing-section-description {
-  grid-column: 1 / -1;
-  grid-row: 3;
+  grid-column: 2;
+  grid-row: 2;
   max-width: 70ch;
-  margin: 0.25rem 0 0;
+  margin: 0.2rem 0 0 0.45rem;
   font-size: 0.82rem;
   line-height: 1.65;
   color: var(--muted);
@@ -312,36 +434,6 @@ html.dark .project-board {
   }
 }
 /* Compact mode keeps titles, dates and actions without descriptive detail. */
-.directory-page[data-view="compact"] .writing-section-link {
-  grid-template-columns: 3rem minmax(0, 1fr) auto;
-  padding: 0.9rem 0;
-}
-.directory-page[data-view="compact"] .writing-year {
-  display: block;
-  grid-column: 1;
-  grid-row: 1;
-  color: var(--muted);
-  font-size: 0.82rem;
-}
-.directory-page[data-view="compact"] .writing-section-title {
-  grid-column: 2;
-  font-size: 0.9rem;
-}
-.directory-page[data-view="compact"] .writing-section-side {
-  grid-column: 3;
-  grid-row: 1;
-}
-.directory-page[data-view="compact"] .writing-date-short {
-  display: inline;
-}
-.directory-page[data-view="compact"] .writing-date-full {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
 .directory-page[data-view="compact"]
   :is(
     .writing-section-description,
@@ -352,19 +444,131 @@ html.dark .project-board {
   ) {
   display: none;
 }
-.directory-page[data-view="compact"] .paper-showcase > .paper-row {
-  grid-template-columns: minmax(0, 1fr);
-  padding: 1rem 0;
+/* Dates lead the compact project list; source links stay beside each entry. */
+.project-board[data-view="compact"] .paper-showcase > .paper-row {
+  grid-template-columns: 5.75rem minmax(0, 1fr);
+  grid-template-rows: min-content min-content min-content min-content;
+  gap: 0.25rem 0.75rem;
+  padding: 0.9rem 0 1.1rem;
 }
-.directory-page[data-view="compact"] :is(.paper-info, .paper-explanation) {
+.project-board[data-view="compact"] :is(.paper-info, .paper-meta) {
+  display: contents;
+}
+.project-board[data-view="compact"] .paper-showcase .paper-info > strong {
+  grid-column: 2;
+  grid-row: 1;
+  margin: 0;
+  color: var(--fg-strong);
+  font-size: 0.9rem;
+  font-weight: 500;
+  line-height: 1.65;
+}
+.project-board[data-view="compact"] .paper-date {
   grid-column: 1;
+  grid-row: 1;
+  font-variant-numeric: tabular-nums;
 }
-.directory-page[data-view="compact"] .paper-meta {
-  margin-bottom: 0;
+.project-board[data-view="compact"] .paper-meta em {
+  grid-column: 2;
+  grid-row: 2;
+  font-size: 0.78rem;
+}
+.project-board[data-view="compact"] .paper-explanation {
+  grid-column: 2;
+  grid-row: 4;
+}
+.project-board[data-view="compact"] .paper-showcase .project-description {
+  display: block;
+  grid-column: 2;
+  grid-row: 3;
+  margin: 0;
+}
+.project-board[data-view="compact"] .paper-actions {
+  column-gap: 0.85rem;
+}
+.project-board[data-view="compact"] .paper-actions :is(a, button) {
+  padding-block: 0.45rem;
+}
+@media (max-width: 600px) {
+  .project-board[data-view="compact"] .paper-showcase > .paper-row {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0.75rem 0 1.25rem;
+  }
+  .project-board[data-view="compact"] .paper-date {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .project-board[data-view="compact"] .paper-showcase .paper-info > strong {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .project-board[data-view="compact"] .paper-meta em {
+    grid-column: 1;
+    grid-row: 3;
+  }
+  .project-board[data-view="compact"] .paper-explanation {
+    grid-column: 1;
+    grid-row: 5;
+  }
+  .project-board[data-view="compact"] .paper-showcase .project-description {
+    grid-column: 1;
+    grid-row: 4;
+  }
+  .project-board[data-view="compact"] .paper-actions :is(a, button) {
+    min-height: 44px;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .paper-explanation-panel,
   .paper-summary-toggle {
     transition: none;
+  }
+}
+
+@media (max-width: 700px) {
+  .writing-archive {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .directory-page.writing-archive > .directory-search {
+    grid-column: 1;
+    margin-bottom: 0.5rem;
+  }
+  .writing-archive > .writing-category-filters {
+    grid-column: 1;
+    grid-row: 3;
+    flex-direction: row;
+    flex-wrap: wrap;
+    column-gap: 1.25rem;
+    margin-bottom: 0.75rem;
+  }
+  .writing-archive > .writing-category-filters + div {
+    grid-column: 1;
+    grid-row: 4;
+  }
+}
+@media (max-width: 450px) {
+  .writing-card-list .writing-section-link {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.25rem;
+    padding: 0.8rem 0;
+  }
+  .writing-card-list .writing-date {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .writing-card-list .writing-section-title {
+    grid-column: 1;
+    grid-row: 2;
+    font-size: 0.9rem;
+  }
+  .writing-card-list .writing-section-description {
+    grid-column: 1;
+    grid-row: 3;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .writing-card-list .writing-section-title {
+    transition: none;
+    transform: none;
   }
 }

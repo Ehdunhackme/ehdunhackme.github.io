@@ -1,3 +1,4 @@
+import { ArticleContents } from "@/components/article-contents";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { TrainingCurve } from "./so101-training-curve";
@@ -31,7 +32,8 @@ const trace = readFileSync(
 
 export function ArcbenchArticle() {
   return (
-    <main className="page writing-page">
+    <main className="page writing-page writing-layout">
+      <ArticleContents />
       <article
         className={`page-shell writing-post-shell writing-content ${styles.article}`}
       >

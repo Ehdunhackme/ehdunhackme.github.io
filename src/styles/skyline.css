@@ -1,4 +1,4 @@
-/* Quiet social links and the shared architectural footer. */
+/* Homepage typography and contact links. */
 .home-page .home-introduction .intro-greeting {
   display: block;
   margin: 0 0 0.85rem;
@@ -56,35 +56,6 @@
   outline: 1px solid var(--accent);
   outline-offset: 4px;
 }
-.site-shell .site-footer {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  max-width: none;
-  padding: 0;
-  gap: 0;
-  border: 0;
-}
-.factory-panorama {
-  position: relative;
-  width: 100%;
-  height: clamp(6rem, calc(100svh - 590px), 20rem);
-  overflow: hidden;
-  color: var(--muted);
-  pointer-events: none;
-  user-select: none;
-}
-.factory-panorama svg {
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  display: block;
-  width: max(100%, 56rem);
-  height: 100%;
-  overflow: visible;
-  transform: translateX(-50%);
-  opacity: 0.74;
-}
 @media (min-width: 601px) {
   .site-shell.home-page {
     height: 100svh;
@@ -99,16 +70,6 @@
   .home-page .intro-highlights {
     margin-bottom: 0;
   }
-  .site-shell.home-page .site-footer {
-    flex: 1 0 5rem;
-    justify-content: flex-end;
-  }
-  .home-page .factory-panorama {
-    flex: 1 1 auto;
-    height: 0;
-    min-height: 3.3rem;
-    max-height: 20rem;
-  }
 }
 @media (max-width: 600px) {
   .home-page .home-introduction .intro-current {
@@ -118,8 +79,5 @@
     justify-content: flex-start;
     column-gap: 1rem;
     row-gap: 0.75rem;
-  }
-  .factory-panorama {
-    height: 10rem;
   }
 }

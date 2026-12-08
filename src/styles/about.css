@@ -1,4 +1,10 @@
 /* A small index beside a single, readable chapter. */
+.about-page {
+  text-transform: lowercase;
+}
+.about-page button {
+  text-transform: inherit;
+}
 .about-page .about-page-header {
   margin-bottom: 2.75rem;
 }
@@ -18,7 +24,7 @@
 .about-workspace,
 .project-workspace {
   display: grid;
-  grid-template-columns: 9.5rem minmax(0, 1fr);
+  grid-template-columns: 8rem minmax(0, 1fr);
   gap: 2rem;
   align-items: start;
   scroll-margin-top: 1.5rem;
@@ -49,6 +55,7 @@
 .project-board .project-index a[href][aria-current] {
   color: var(--strong) !important;
   border-color: var(--strong);
+  background: rgba(255, 255, 255, 0.025);
 }
 .project-board .project-index a[href]:is(:hover, :focus-visible) {
   color: var(--strong) !important;
@@ -100,13 +107,79 @@
 .about-page .timeline-entry li {
   font-size: 0.88rem;
 }
+.about-page .timeline-gallery-track {
+  touch-action: pan-x pan-y;
+}
+.about-page .timeline-gallery-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.5rem;
+}
+.timeline-gallery-navigation {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-left: auto;
+}
+.about-page .timeline-gallery-control {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.035);
+  color: var(--fg);
+}
+.about-page .timeline-gallery-control:hover {
+  color: var(--strong);
+  background: rgba(255, 255, 255, 0.08);
+}
+.about-page .timeline-gallery-position {
+  min-width: 3.75rem;
+  font-size: 0.75rem;
+  letter-spacing: 0;
+}
+.timeline-gallery-playback {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0 0.5rem 0 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font:
+    400 0.75rem/1 var(--font-geist),
+    Arial,
+    sans-serif;
+  cursor: pointer;
+  transition: color 160ms ease;
+}
+.timeline-gallery-playback:hover {
+  color: var(--strong);
+}
+.timeline-gallery-playback:focus-visible,
+.about-page .timeline-gallery-item:focus-visible {
+  outline: 1px solid var(--strong);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .timeline-gallery-playback {
+    display: none;
+  }
+  .about-page .timeline-gallery-track {
+    scroll-behavior: auto;
+  }
+}
 .about-page .motivation-panel,
 .about-page .honors-panel {
   padding: 0;
 }
 .about-page .motivation-topic + .motivation-topic {
   margin-top: 2.5rem;
-  padding-top: 2rem;
+  padding-top: 0;
+  border: 0;
 }
 .about-page .honors-list {
   padding: 0;
@@ -114,8 +187,8 @@
 }
 .about-page .honors-list > li {
   margin: 0;
-  padding: 1rem 0;
-  border-bottom: 1px solid var(--line);
+  padding: 0.8rem 0;
+  border: 0;
 }
 .about-page .honors-list > li:first-child {
   padding-top: 0;
@@ -205,4 +278,30 @@
   .project-board .project-index a[href] {
     transition: none;
   }
+}
+.about-page .motivation-topic h3,
+.about-page .honors-group h3 {
+  color: var(--strong);
+  font:
+    500 1rem/1.6 var(--font-geist),
+    Arial,
+    sans-serif;
+  letter-spacing: 0;
+  margin-bottom: 1rem;
+}
+.about-page .motivation-topic p {
+  font-size: 0.85rem;
+  line-height: 1.85;
+}
+.about-page .honors-list strong {
+  font-size: 0.9rem;
+  font-weight: 500;
+  line-height: 1.65;
+}
+.about-page .honors-list ul {
+  font-size: 0.82rem;
+  line-height: 1.75;
+}
+.about-page .honors-group + .honors-group {
+  margin-top: 2.25rem;
 }

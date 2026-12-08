@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { Gallery } from "@/components/gallery";
-import { FocusScope } from "@/components/focus-scope";
 import { AboutSections } from "@/components/about-sections";
 export function AboutContent() {
   return (
@@ -16,7 +15,7 @@ export function AboutContent() {
               <h2 id={"journey-heading"}>{"My journey timeline"}</h2>{" "}
               <div className={"timeline-panel"}>
                 {" "}
-                <FocusScope className={"timeline"} selector=".timeline-item">
+                <div className={"timeline"}>
                   {" "}
                   <article className={"timeline-item"}>
                     <time className={"timeline-date"}>{"Present"}</time>
@@ -162,7 +161,9 @@ export function AboutContent() {
                         <li>
                           {"Placed "}
                           <a
-                            href={"https://www.facebook.com/mystarfinder/posts/moaa-2025congrats-to-the-top-5-students-of-moaa-camp-2025-your-hard-work-truly-s/1281241123527267/"}
+                            href={
+                              "https://www.facebook.com/mystarfinder/posts/moaa-2025congrats-to-the-top-5-students-of-moaa-camp-2025-your-hard-work-truly-s/1281241123527267/"
+                            }
                             target={"_blank"}
                             rel={"noopener"}
                           >
@@ -170,7 +171,9 @@ export function AboutContent() {
                           </a>
                           {" and "}
                           <a
-                            href={"https://drive.google.com/file/d/106pV0jfTmrnT4CiBOoi6WdF19nrSgeyX/view?usp=sharing"}
+                            href={
+                              "https://drive.google.com/file/d/106pV0jfTmrnT4CiBOoi6WdF19nrSgeyX/view?usp=sharing"
+                            }
                             target={"_blank"}
                             rel={"noopener"}
                           >
@@ -524,7 +527,7 @@ export function AboutContent() {
                       />
                     </div>
                   </article>{" "}
-                </FocusScope>{" "}
+                </div>{" "}
               </div>{" "}
             </>
           ),
@@ -726,7 +729,7 @@ export function AboutContent() {
                     <li>
                       <strong>
                         {
-                          "Malaysia Team — Intl. Olympiad on Astronomy and Astrophysics 2025 (IOAA)"
+                          "team malaysia — intl. olympiad on astronomy and astrophysics 2025 (ioaa)"
                         }
                       </strong>
                       <ul>
@@ -739,7 +742,7 @@ export function AboutContent() {
                     </li>{" "}
                     <li>
                       <strong>
-                        {"Malaysia Team — Intl. Astronomy Olympiad 2025 (IAO)"}
+                        {"team malaysia — intl. astronomy olympiad 2025 (iao)"}
                       </strong>
                       <ul>
                         <li>{"Ranked 2nd nationally"}</li>

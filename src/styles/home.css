@@ -8,7 +8,7 @@
   --button: #f1ece8;
 }
 html.dark .home-style {
-  --bg: #1a1a1a;
+  --bg: #141414;
   --fg: #c2c2c2;
   --strong: #f5f5f5;
   --secondary: #c0c0c0;
@@ -1487,7 +1487,6 @@ html.dark :where(.home-style) .paper-links a {
   }
 }
 
-/* Geist / editorial portfolio refresh */
 .home-style {
   font-family: var(--font-geist), Arial, sans-serif;
 }
