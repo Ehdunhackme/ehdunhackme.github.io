@@ -256,7 +256,7 @@ html.dark .project-board {
   grid-column: 1 / -1;
 }
 .directory-page.writing-archive > .directory-search {
-  grid-column: 2;
+  grid-column: 1 / -1;
   margin: 1.75rem 0 1rem;
 }
 .writing-archive > .writing-category-filters {
