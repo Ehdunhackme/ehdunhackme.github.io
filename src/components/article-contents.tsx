@@ -6,7 +6,6 @@ type Section = { id: string; label: string };
 
 export function ArticleContents() {
   const aside = useRef<HTMLElement>(null);
-  const mobile = useRef<HTMLDetailsElement>(null);
   const [sections, setSections] = useState<Section[]>([]);
   const [active, setActive] = useState("");
 
@@ -69,7 +68,6 @@ export function ArticleContents() {
               href={`#${id}`}
               aria-current={active === id ? "location" : undefined}
               onClick={() => {
-                if (mobile.current) mobile.current.open = false;
                 requestAnimationFrame(() =>
                   document.getElementById(id)?.focus({ preventScroll: true }),
                 );
@@ -89,23 +87,6 @@ export function ArticleContents() {
         <p>Contents</p>
         {links}
       </div>
-      <details className="article-contents-mobile" ref={mobile}>
-        <summary>
-          Contents
-          <svg
-            width="12"
-            height="12"
-            viewBox="0 0 16 16"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.3"
-            aria-hidden="true"
-          >
-            <path d="m4 6 4 4 4-4" />
-          </svg>
-        </summary>
-        {links}
-      </details>
     </aside>
   );
 }

@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 
-test("article contents link to real sections and work on narrow screens", async ({
+test("article contents work on desktop and stay hidden on mobile", async ({
   page,
   isMobile,
 }) => {
@@ -10,28 +10,37 @@ test("article contents link to real sections and work on narrow screens", async 
     "2026-us-midterm-election-model",
     "my-opinionated-guide-to-starting-research-early",
   ]) {
-    await page.goto(`/writings/${route}/`);
-    await page.waitForLoadState("networkidle");
-    if (isMobile)
-      await page.locator(".article-contents-mobile summary").click();
-    const contents = page.locator(".article-contents nav:visible");
-    const links = contents.getByRole("link");
-    expect(await links.count()).toBeGreaterThan(3);
-    for (const link of await links.all()) {
-      const href = await link.getAttribute("href");
-      await expect(page.locator(href!)).toHaveCount(1);
-    }
-    const link = links.nth(1);
-    const href = (await link.getAttribute("href"))!;
-    await link.click();
-    const heading = page.locator(href);
-    await expect(heading).toBeFocused();
-    await expect(heading).toBeInViewport();
-    if (isMobile)
+    await page.goto(`/writings/${route}/`, { waitUntil: "domcontentloaded" });
+    await expect(page.locator(".writing-post-shell h1")).toBeVisible();
+    if (isMobile) {
+      await expect(page.locator(".article-contents")).toBeHidden();
       await expect(
-        page.locator(".article-contents-mobile"),
-      ).not.toHaveAttribute("open");
-    else await expect(link).toHaveAttribute("aria-current", "location");
+        page.getByRole("navigation", { name: "Article contents" }),
+      ).toHaveCount(0);
+      const article = await page.locator(".writing-post-shell").boundingBox();
+      const layout = await page.locator(".writing-layout").boundingBox();
+      expect(article!.width).toBeCloseTo(layout!.width, 0);
+      expect(article!.y - layout!.y).toBeLessThan(48);
+    } else {
+      const links = page
+        .getByRole("navigation", { name: "Article contents" })
+        .getByRole("link");
+      await expect.poll(() => links.count()).toBeGreaterThan(3);
+      expect(
+        await links.evaluateAll((elements) =>
+          elements
+            .map((element) => element.getAttribute("href")!)
+            .filter((href) => document.querySelectorAll(href).length !== 1),
+        ),
+      ).toEqual([]);
+      const link = links.nth(1);
+      const href = (await link.getAttribute("href"))!;
+      await link.click();
+      const heading = page.locator(href);
+      await expect(heading).toBeFocused();
+      await expect(heading).toBeInViewport();
+      await expect(link).toHaveAttribute("aria-current", "location");
+    }
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,

@@ -283,8 +283,7 @@ html.dark .project-board {
   margin: 0;
   border: 0;
 }
-.writing-card-list .writing-section-link,
-.writing-card-list .writing-section-link:is(:hover, :focus-visible) {
+.writing-card-list .writing-section-link {
   display: grid;
   grid-template-columns: 5.75rem minmax(0, 1fr);
   align-items: baseline;

@@ -102,13 +102,9 @@
 .article-contents a[aria-current] {
   border-color: var(--strong);
 }
-.article-contents a:focus-visible,
-.article-contents-mobile summary:focus-visible {
+.article-contents a:focus-visible {
   outline: 1px solid var(--strong);
   outline-offset: 3px;
-}
-.article-contents-mobile {
-  display: none;
 }
 @media (max-width: 1050px) {
   .writing-route .writing-page.writing-layout {
@@ -117,44 +113,7 @@
     padding-top: 2.25rem;
   }
   .article-contents {
-    position: static;
-    max-height: none;
-    overflow: visible;
-    margin-bottom: 2rem;
-  }
-  .article-contents-desktop {
     display: none;
-  }
-  .article-contents-mobile {
-    display: block;
-  }
-  .article-contents-mobile summary {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    min-height: 44px;
-    list-style: none;
-    cursor: pointer;
-    color: var(--muted);
-    border-bottom: 1px solid var(--line);
-  }
-  .article-contents-mobile summary::-webkit-details-marker {
-    display: none;
-  }
-  .article-contents-mobile summary::before,
-  .article-contents-mobile[open] summary::before {
-    content: none;
-  }
-  .article-contents-mobile[open] summary svg {
-    transform: rotate(180deg);
-  }
-  .article-contents-mobile nav {
-    padding: 0.5rem 0;
-  }
-  .article-contents-mobile a {
-    display: flex;
-    align-items: center;
-    min-height: 44px;
   }
 }
 @media (max-width: 600px) {
