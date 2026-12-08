@@ -308,7 +308,8 @@ html.dark .project-board {
   justify-self: start;
   padding: 0.2rem 0.45rem;
   color: var(--fg-strong);
-  background: color-mix(in srgb, var(--category-fill) 34%, transparent);
+  background: var(--category-fill);
+  border: 1px solid var(--category-color);
   font-size: 0.9rem;
   font-weight: 450;
   line-height: 1.65;
@@ -318,7 +319,6 @@ html.dark .project-board {
     transform 180ms ease;
 }
 .writing-section-link:is(:hover, :focus-visible) .writing-section-title {
-  background: color-mix(in srgb, var(--category-fill) 70%, transparent);
   transform: translateX(3px);
 }
 .writing-card-list .writing-category {
