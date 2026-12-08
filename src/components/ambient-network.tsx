@@ -10,21 +10,8 @@ type Point = {
   phase: number;
 };
 
-export function AmbientNetwork({
-  paused,
-  route,
-}: {
-  paused: boolean;
-  route: string;
-}) {
+export function AmbientNetwork({ route }: { route: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const pausedRef = useRef(paused);
-  const syncMotionRef = useRef<() => void>(() => {});
-
-  useEffect(() => {
-    pausedRef.current = paused;
-    syncMotionRef.current();
-  }, [paused]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -47,8 +34,7 @@ export function AmbientNetwork({
     const pointer = { x: -1000, y: -1000 };
     const layoutSeed =
       (crypto.getRandomValues(new Uint32Array(1))[0] % 2147483646) + 1;
-    const still = () =>
-      pausedRef.current || reducedMotion.matches || !finePointer.matches;
+    const still = () => reducedMotion.matches || !finePointer.matches;
 
     const measure = () => {
       protectedAreas = [main, header]
@@ -216,7 +202,6 @@ export function AmbientNetwork({
       paint();
       if (!document.hidden && !still()) frame = requestAnimationFrame(tick);
     };
-    syncMotionRef.current = syncMotion;
     const move = (event: PointerEvent) => {
       if (event.pointerType === "touch" || still()) return;
       pointer.x = event.clientX;
@@ -245,7 +230,6 @@ export function AmbientNetwork({
     reducedMotion.addEventListener("change", syncMotion);
     finePointer.addEventListener("change", syncMotion);
     return () => {
-      syncMotionRef.current = () => {};
       cancelAnimationFrame(frame);
       observer.disconnect();
       window.removeEventListener("resize", resize);

@@ -32,33 +32,6 @@
 .site-shell .route-content > .writing-archive {
   flex: 0 0 auto;
 }
-.site-shell .background-motion-toggle {
-  display: grid;
-  place-items: center;
-  flex: 0 0 44px;
-  width: 44px;
-  height: 44px;
-  margin: -8px -14px -8px 8px;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  color: var(--muted);
-  cursor: pointer;
-  transition: color 160ms ease;
-}
-.site-shell .background-motion-toggle:hover {
-  color: var(--strong);
-}
-.background-motion-toggle:focus-visible {
-  outline: 1px solid var(--strong);
-  outline-offset: -6px;
-}
 .site-shell .main-nav a {
   text-transform: lowercase;
-}
-@media (prefers-reduced-motion: reduce), (pointer: coarse), (max-width: 600px) {
-  .site-shell .background-motion-toggle {
-    display: none;
-  }
 }

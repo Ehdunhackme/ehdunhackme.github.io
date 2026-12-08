@@ -379,7 +379,7 @@ export function AboutContent() {
                             {"Project abstract"}
                           </a>
                           {
-                            ") and competed in the Malaysia ISEF national selection finals (Top 25)."
+                            ") and competed in the Malaysia ISEF national selection finals."
                           }
                         </li>
                         <li>
@@ -778,7 +778,7 @@ export function AboutContent() {
                     <li>
                       <strong>
                         {
-                          "Top 25 Finalist — Malaysia Science and Engineering Fair 2024 (PISTEK)"
+                          "Finalist — Malaysia Science and Engineering Fair 2024"
                         }
                       </strong>
                     </li>{" "}
