@@ -112,8 +112,8 @@ export function AmbientNetwork({ route }: { route: string }) {
           .slice(0, 3);
         neighbours.forEach(({ other, index: otherIndex, distance }) => {
           const proximity = Math.max(reaches[index], reaches[otherIndex]);
-          ctx.strokeStyle = `rgba(255, 255, 255, ${0.22 * (1 - distance / 250) + proximity * 0.28})`;
-          ctx.lineWidth = 0.65;
+          ctx.strokeStyle = `rgba(255, 255, 255, ${0.28 * (1 - distance / 250) + proximity * 0.4})`;
+          ctx.lineWidth = 0.75;
           ctx.beginPath();
           ctx.moveTo(point.x, point.y);
           ctx.lineTo(other.x, other.y);
@@ -133,9 +133,33 @@ export function AmbientNetwork({ route }: { route: string }) {
           }
         });
         const reach = reaches[index];
-        ctx.fillStyle = `rgba(255, 255, 255, ${0.38 + reach * 0.5})`;
+        if (reach > 0) {
+          const radius = 3 + reach * 5;
+          const glow = ctx.createRadialGradient(
+            point.x,
+            point.y,
+            0,
+            point.x,
+            point.y,
+            radius,
+          );
+          glow.addColorStop(0, `rgba(255, 255, 255, ${reach * 0.2})`);
+          glow.addColorStop(0.4, `rgba(255, 255, 255, ${reach * 0.06})`);
+          glow.addColorStop(1, "rgba(255, 255, 255, 0)");
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(point.x, point.y, radius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.fillStyle = `rgba(255, 255, 255, ${0.5 + reach * 0.5})`;
         ctx.beginPath();
-        ctx.arc(point.x, point.y, index % 4 === 0 ? 1.8 : 1.1, 0, Math.PI * 2);
+        ctx.arc(
+          point.x,
+          point.y,
+          (index % 4 === 0 ? 1.8 : 1.1) + reach * 0.75,
+          0,
+          Math.PI * 2,
+        );
         ctx.fill();
       });
 
@@ -146,7 +170,7 @@ export function AmbientNetwork({ route }: { route: string }) {
           .sort((a, b) => b.reach - a.reach)
           .slice(0, 3)
           .forEach(({ point, reach }) => {
-            ctx.strokeStyle = `rgba(255, 255, 255, ${reach * 0.32})`;
+            ctx.strokeStyle = `rgba(255, 255, 255, ${reach * 0.45})`;
             ctx.beginPath();
             ctx.moveTo(point.x, point.y);
             ctx.lineTo(pointer.x, pointer.y);
