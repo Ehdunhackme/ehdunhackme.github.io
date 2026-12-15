@@ -18,7 +18,9 @@ export function HomeContent() {
           </h1>{" "}
           <p>my life goal is to push the frontier of intelligence.</p>
           <p className="intro-current">
-            {"right now, i'm an r&d engineer building video diffusion infra at "}
+            {
+              "right now, i'm an r&d engineer building video diffusion infra at "
+            }
             <a
               className={"about-org"}
               href={"https://www.trychert.com/"}
@@ -119,23 +121,25 @@ export function HomeContent() {
               {"."}
             </li>{" "}
             <li>
-              {"founded "}
-              <a
-                href={"https://myresearchguide.org/"}
-                target={"_blank"}
-                rel={"noopener"}
-              >
-                {"myresearchguide"}
-              </a>
-              {" and the "}
+              {"founded malaysia's first "}
               <a
                 href={"https://myssp.myresearchguide.org/"}
                 target={"_blank"}
                 rel={"noopener"}
               >
-                {"malaysia science scholar’s programme"}
+                {"science research program"}
               </a>
-              {" to make research opportunities more accessible."}
+              {" and "}
+              <a
+                href={"https://myresearchguide.org/"}
+                target={"_blank"}
+                rel={"noopener"}
+              >
+                {"nonprofit"}
+              </a>
+              {
+                " (backed by 40+ researchers) to make research opportunities more accessible."
+              }
             </li>{" "}
             <li>
               {"did research at "}
