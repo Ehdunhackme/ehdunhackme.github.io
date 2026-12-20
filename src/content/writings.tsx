@@ -1,11 +1,25 @@
 import Link from "next/link";
 import { Directory } from "@/components/directory";
+import {
+  reflectionDescription,
+  reflectionTitle,
+} from "@/content/reflections-2026";
 
-function WritingCategory({ category }: { category: "technical" | "article" }) {
+const categoryLabels = {
+  technical: "Technical",
+  reflection: "Writing",
+  article: "Article",
+};
+
+function WritingCategory({
+  category,
+}: {
+  category: keyof typeof categoryLabels;
+}) {
   return (
     <span className="writing-category" data-category={category}>
       <span className="writing-category-swatch" aria-hidden="true" />
-      {category === "technical" ? "Technical" : "Article"}
+      {categoryLabels[category]}
     </span>
   );
 }
@@ -16,6 +30,7 @@ export function WritingsContent() {
       kind="writings"
       categories={[
         { id: "technical", label: "Technical" },
+        { id: "reflection", label: "Writing" },
         { id: "article", label: "Article" },
       ]}
       heading={
@@ -33,6 +48,38 @@ export function WritingsContent() {
         {
           id: "writing-results",
           entries: [
+            {
+              id: "writing-reflections-2026",
+              category: "reflection",
+              searchText: `${reflectionTitle} ${reflectionDescription} intelligence connections distribution ego school envy 21 Dec 2026`,
+              content: (
+                <Link
+                  className="writing-section-link"
+                  href="/writings/rather-be-dumb-in-motion/"
+                >
+                  <span className="writing-year" aria-hidden="true">
+                    2026
+                  </span>
+                  <span className="writing-entry-content">
+                    <span className="writing-section-title">
+                      {reflectionTitle}
+                    </span>
+                    <span className="writing-section-description">
+                      {reflectionDescription}
+                    </span>
+                  </span>
+                  <span className="writing-section-side">
+                    <time className="writing-date" dateTime="2026-12-21">
+                      <span className="writing-date-full">21 Dec 2026</span>
+                      <span className="writing-date-short" aria-hidden="true">
+                        12/21
+                      </span>
+                    </time>
+                    <WritingCategory category="reflection" />
+                  </span>
+                </Link>
+              ),
+            },
             {
               id: "writing-arcbench",
               category: "technical",

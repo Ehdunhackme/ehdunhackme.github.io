@@ -14,7 +14,7 @@ test("narrow writing titles keep their width on hover and keyboard focus", async
         view === "Compact view" ? "compact" : "detailed",
       );
       await page.mouse.move(0, 0);
-      const link = page.locator(".writing-section-link").first();
+      const link = page.locator("#writing-arcbench .writing-section-link");
       const title = link.locator(".writing-section-title");
       const initial = (await title.boundingBox())!;
       expect(initial.width).toBeGreaterThan(200);

@@ -345,6 +345,10 @@ html.dark .project-board {
   --category-color: #6f9bc9;
   --category-fill: #26384c;
 }
+[data-category="reflection"] {
+  --category-color: #b79a60;
+  --category-fill: #463a24;
+}
 [data-category="article"] {
   --category-color: #a28bbd;
   --category-fill: #352c40;

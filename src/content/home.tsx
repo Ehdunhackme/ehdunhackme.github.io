@@ -52,7 +52,7 @@ export function HomeContent() {
               />
               {"tsinghua"}
             </a>
-            {", wam interp at "}
+            {", and wam interp at "}
             <a
               className={"about-org"}
               href={"https://eleuther.ai/soar/"}
@@ -68,22 +68,6 @@ export function HomeContent() {
                 height={16}
               />
               {"eleutherai"}
-            </a>
-            {", and post-training eval and optimisation at "}
-            <a
-              className={"about-org"}
-              href={"https://universetbd.org/"}
-              target={"_blank"}
-              rel={"noopener"}
-            >
-              <img
-                src={"/assets/logos/universetbd-square.webp"}
-                alt={""}
-                loading="lazy"
-                width={16}
-                height={16}
-              />
-              {"universetbd"}
             </a>
             {"."}
           </p>{" "}
@@ -102,46 +86,6 @@ export function HomeContent() {
           <ul className={"intro-highlights"}>
             {" "}
             <li>
-              {"represented malaysia at the "}
-              <a
-                href={"https://ioaastrophysics.org/"}
-                target={"_blank"}
-                rel={"noopener"}
-              >
-                {"intl. olympiad of astronomy & astrophysics (ioaa)"}
-              </a>
-              {" and "}
-              <a
-                href={"http://www.issp.ac.ru/iao/2025/"}
-                target={"_blank"}
-                rel={"noopener"}
-              >
-                {"intl. astronomy olympiad (iao)"}
-              </a>
-              {"."}
-            </li>{" "}
-            <li>
-              {"founded malaysia's first "}
-              <a
-                href={"https://myssp.myresearchguide.org/"}
-                target={"_blank"}
-                rel={"noopener"}
-              >
-                {"science research program"}
-              </a>
-              {" and "}
-              <a
-                href={"https://myresearchguide.org/"}
-                target={"_blank"}
-                rel={"noopener"}
-              >
-                {"nonprofit"}
-              </a>
-              {
-                " (backed by 40+ researchers) to make research opportunities more accessible."
-              }
-            </li>{" "}
-            <li>
               {"did research at "}
               <a
                 className={"about-org"}
@@ -159,7 +103,23 @@ export function HomeContent() {
                 />
                 {"shanghai jiao tong uni."}
               </a>
-              {", the "}
+              {", "}
+              <a
+                className={"about-org"}
+                href={"https://universetbd.org/"}
+                target={"_blank"}
+                rel={"noopener"}
+              >
+                <img
+                  src={"/assets/logos/universetbd-square.webp"}
+                  alt={""}
+                  loading="lazy"
+                  width={16}
+                  height={16}
+                />
+                {"universetbd"}
+              </a>
+              {", "}
               <a
                 className={"about-org"}
                 href={"https://www.umd.edu/"}
@@ -210,6 +170,51 @@ export function HomeContent() {
                 {"seacrowd"}
               </a>
               {"."}
+            </li>{" "}
+            <li>
+              {"represented malaysia at the "}
+              <a
+                href={"https://ioaastrophysics.org/"}
+                target={"_blank"}
+                rel={"noopener"}
+              >
+                {"intl. olympiad of astronomy & astrophysics (ioaa)"}
+              </a>
+              {" and "}
+              <a
+                href={"http://www.issp.ac.ru/iao/2025/"}
+                target={"_blank"}
+                rel={"noopener"}
+              >
+                {"intl. astronomy olympiad (iao)"}
+              </a>
+              {"."}
+            </li>{" "}
+            <li>
+              {"founded malaysia's first "}
+              <a
+                href={"https://myssp.myresearchguide.org/"}
+                target={"_blank"}
+                rel={"noopener"}
+              >
+                {"science research program"}
+              </a>
+              {" and "}
+              <a
+                href={"https://myresearchguide.org/"}
+                target={"_blank"}
+                rel={"noopener"}
+              >
+                {"nonprofit"}
+              </a>
+              {
+                " (backed by 40+ researchers) to make research opportunities more accessible."
+              }
+            </li>{" "}
+            <li>
+              {
+                "was a semi-pro apex legends player in 2022, peaked in the top 200 on na server."
+              }
             </li>{" "}
           </ul>{" "}
         </section>{" "}
