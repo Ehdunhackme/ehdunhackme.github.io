@@ -163,7 +163,7 @@
   background: var(--bg);
 }
 .filmPlayer:fullscreen > div {
-  width: min(100%, calc((100dvh - 160px) * 2.15));
+  width: min(100%, calc((100dvh - 160px) * var(--film-aspect, 2.15)));
   margin-inline: auto;
   flex: none;
 }

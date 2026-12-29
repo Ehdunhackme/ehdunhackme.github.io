@@ -45,6 +45,8 @@ samp {
   display: none !important;
 }
 .site-shell {
+  position: relative;
+  isolation: isolate;
   min-height: 100svh;
   display: flex;
   flex-direction: column;
@@ -68,6 +70,12 @@ samp {
 }
 .site-shell > .site-header {
   animation: none;
+}
+.site-shell .route-content > .writing-archive {
+  flex: 0 0 auto;
+}
+.site-shell .main-nav a {
+  text-transform: lowercase;
 }
 dialog.gallery-lightbox {
   width: 100vw;

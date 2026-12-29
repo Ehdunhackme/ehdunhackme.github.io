@@ -1,0 +1,783 @@
+.post details {
+  border-block: 0;
+}
+.post details:has(+ details) {
+  margin-bottom: 0;
+  border-bottom: 1px solid var(--line);
+}
+.post details + details {
+  margin-top: 0;
+}
+.post details > summary {
+  column-gap: 16px;
+  text-wrap: balance;
+}
+.post details > summary::after {
+  flex-shrink: 0;
+}
+.post .flightDiagram {
+  scroll-margin-top: 24px;
+  margin: 28px 0 20px;
+}
+.post .flightDiagram > div {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.post .flightDiagram > div a {
+  display: block;
+  cursor: zoom-in;
+  border: none;
+}
+.post .flightDiagram img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0;
+  border-radius: 8px;
+}
+.post > section[aria-labelledby="citation"] pre,
+.post > section[aria-labelledby="citation"] code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.post .notes > h3 {
+  font-size: 1.0625rem;
+  font-weight: 550;
+  margin: 32px 0 10px;
+  color: var(--strong);
+}
+.post .notes > h3:first-child {
+  margin-top: 22px;
+}
+.post .notes > h3 + details {
+  margin-top: 0;
+}
+.post .notes > details > summary {
+  font-size: 0.9375rem;
+  color: var(--fg);
+  line-height: 1.5;
+  padding: 15px 2px 15px 0;
+  text-wrap: pretty;
+}
+.post .notes > .raceNotes > summary {
+  display: grid;
+  grid-template-columns: 4.6rem minmax(0, 1fr) auto;
+  gap: 10px;
+}
+.post .raceNotes > summary > span {
+  font: inherit;
+  color: inherit;
+}
+.post .raceNotes > summary > span:first-child {
+  color: var(--chart-small);
+  font-size: 0.875rem;
+  white-space: nowrap;
+  align-self: baseline;
+}
+.post .notes > details[open] > summary {
+  color: var(--strong);
+}
+.post .notes > details > :global(.disclosure-body) {
+  padding: 6px 0 24px;
+}
+.post .notes > details > :global(.disclosure-body) > p {
+  font-size: inherit;
+  margin-bottom: 20px;
+}
+.post .notes h4 {
+  color: var(--strong);
+  font-size: 1.0625rem;
+  font-weight: 550;
+  line-height: 1.45;
+  margin: 32px 0 12px;
+}
+.post .notes details details > summary {
+  padding-block: 13px;
+  font-weight: 450;
+  color: var(--secondary);
+  text-wrap: pretty;
+}
+.post .notes details details[open] > summary {
+  color: var(--chart-small);
+}
+.post .notes details details > :global(.disclosure-body) {
+  border-inline-start: 1px solid var(--line);
+  padding: 0 0 0 16px;
+  margin: 4px 0 18px;
+}
+.post .notes details > summary:hover {
+  color: var(--strong);
+}
+@media (max-width: 520px) {
+  .post .notes > .raceNotes > summary {
+    grid-template-columns: 3.8rem minmax(0, 1fr) auto;
+    gap: 7px;
+  }
+  .post .raceNotes > summary > span:first-child {
+    font-size: 0.8125rem;
+  }
+  .post .notes details details > :global(.disclosure-body) {
+    padding: 0;
+    border: none;
+  }
+}
+.post .notes :global(.disclosure-body) > :first-child {
+  margin-top: 0;
+}
+.post .notes :global(.disclosure-body) > :last-child {
+  margin-bottom: 0;
+}
+.post .notes :global(.disclosure-body) > details:last-child {
+  margin-bottom: 12px;
+}
+.post .notes :is([id], details) {
+  scroll-margin-top: 28px;
+}
+.post .comparison {
+  margin-block: 0 24px;
+}
+.post .comparison,
+.post :global(#table-1) .report {
+  border-block: 1px solid var(--strong);
+}
+.post pre.command,
+.post pre.command code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.post .comparison th {
+  white-space: normal;
+}
+.post .comparison thead th {
+  white-space: nowrap;
+}
+.post .comparison th,
+.post .comparison td {
+  padding-block: 10px;
+}
+.figure {
+  margin: 30px 0 34px;
+  scroll-margin-top: 28px;
+}
+.player {
+  border-radius: 5px;
+  overflow: hidden;
+}
+.paper {
+  --mint: #81c8b5;
+  background: var(--bg);
+  color: var(--secondary);
+  font-family: inherit;
+  padding: 20px 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+}
+.paper svg {
+  display: block;
+  width: 100%;
+  fill: currentColor;
+  text-anchor: middle;
+  font-size: 12px;
+  overflow: visible;
+}
+.frame {
+  stroke: color-mix(in srgb, var(--fg) 32%, var(--bg));
+  fill: none;
+}
+.grid {
+  stroke: var(--line);
+  stroke-width: 0.85;
+}
+.plot .label {
+  color: var(--strong);
+  font-weight: 500;
+  margin-bottom: 12px;
+}
+.plot .label b {
+  color: var(--muted);
+  font-weight: 500;
+}
+.plot .key {
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.4;
+  gap: 4px 12px;
+  margin: 1px 0 12px;
+}
+.plot .paths {
+  margin-bottom: 22px;
+}
+.plot .pair {
+  row-gap: 24px;
+}
+.plot .pair > div > svg {
+  margin-top: auto;
+}
+.plot .paths + .key {
+  margin-bottom: 0;
+}
+.plot svg text {
+  font-family: inherit;
+  letter-spacing: normal;
+}
+@media (max-width: 740px) {
+  .plot .key {
+    gap: 5px 10px;
+  }
+  .plot .paths {
+    gap: 12px;
+  }
+}
+.architecture,
+.paths,
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.architecture {
+  margin-bottom: 9px;
+  gap: 10px;
+}
+.architecture > svg:nth-child(2) {
+  border-left: 1px dashed var(--line);
+  padding-left: 6px;
+}
+.paths {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  margin-bottom: 14px;
+}
+.pair {
+  align-items: stretch;
+  row-gap: 18px;
+}
+.pair > div {
+  display: flex;
+  flex-direction: column;
+}
+.pair > div > svg {
+  margin-top: auto;
+}
+.label {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  font-size: 13px;
+  font-weight: 550;
+  margin: 0 0 9px 4px;
+}
+.label b {
+  font-weight: 650;
+  font-size: 14px;
+}
+.key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 13px;
+  justify-content: center;
+  align-items: center;
+  font-size: 11.5px;
+  font-weight: 500;
+  margin: 4px 0 8px;
+}
+.key span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.key i {
+  display: inline-block;
+  width: 18px;
+  border-top: 2px solid;
+}
+.key i.dotted {
+  border-top: 3px dotted;
+}
+.key i.dashed {
+  border-top: 2px dashed;
+}
+.key i.square {
+  width: 10px;
+  border-top: 10px solid;
+}
+
+.score {
+  margin: 32px 0 26px;
+  scroll-margin-top: 26px;
+}
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.875rem;
+  margin-bottom: 12px;
+}
+.tableWrap {
+  width: 100%;
+}
+.report {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  border-block: 3px double var(--strong);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+.report :is(th, td) {
+  border: 0;
+  text-align: right;
+  padding: 9px 4px;
+  font-weight: 400;
+  white-space: nowrap;
+  vertical-align: middle;
+  overflow-wrap: normal;
+}
+.report th {
+  color: var(--strong);
+  font-weight: 500;
+}
+.report th:first-child {
+  padding-left: 0;
+  text-align: left;
+}
+.report tr > :last-child {
+  padding-right: 0;
+}
+.report thead {
+  border-bottom: 1px solid var(--strong);
+}
+.report .split > * {
+  border-top: 1px solid var(--line);
+}
+.report .sub {
+  display: block;
+  font-size: 0.735rem;
+  line-height: 1.4;
+  color: var(--muted);
+  font-weight: 400;
+}
+.report .win {
+  font-weight: 700;
+  color: var(--strong);
+}
+.report .delta {
+  white-space: nowrap;
+}
+.onlySmall {
+  display: none;
+}
+.effects .sub {
+  white-space: normal;
+}
+@media (max-width: 640px) {
+  .effects .labelCell {
+    white-space: normal;
+    max-width: 100px;
+  }
+}
+@media (max-width: 410px) {
+  .effects .labelCell {
+    max-width: 72px;
+  }
+}
+.paired {
+  margin-bottom: 14px;
+}
+.paired th,
+.paired td {
+  padding-block: 7px;
+}
+.paired caption {
+  caption-side: top;
+  text-align: left;
+  margin-bottom: 12px;
+  font-size: 0.875rem;
+}
+.legendText {
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+.formula {
+  display: flex;
+  align-items: center;
+  column-gap: 12px;
+}
+.formula > div {
+  min-width: 0;
+  margin-block: 6px 20px;
+}
+.formula > span {
+  font-size: 0.8125rem;
+  color: var(--muted);
+  margin-bottom: 14px;
+}
+@media (max-width: 740px) {
+  .paths,
+  .architecture,
+  .pair {
+    grid-template-columns: minmax(0, 344px);
+    justify-content: center;
+    gap: 21px;
+  }
+  .paths {
+    grid-template-columns: minmax(0, 260px);
+    gap: 11px;
+  }
+  .architecture > svg:nth-child(2) {
+    border-left: 0;
+    padding-left: 0;
+    border-top: 1px dashed var(--line);
+    padding-top: 15px;
+  }
+  .key {
+    font-size: 12px;
+  }
+  .paper {
+    padding-inline: 8px;
+  }
+  .report {
+    font-size: 0.77rem;
+  }
+}
+@media (max-width: 590px) {
+  .report :is(th, td) {
+    padding-inline: 3px;
+  }
+  .report .sub {
+    font-size: 0.7rem;
+  }
+  .onlyLarge {
+    display: none;
+  }
+  .onlySmall {
+    display: block;
+  }
+  .report .delta {
+    display: block;
+  }
+  .heading {
+    gap: 6px;
+  }
+}
+@media (max-width: 390px) {
+  .report {
+    font-size: 11.75px;
+  }
+  .report :is(th, td) {
+    padding-inline: 2px;
+  }
+  .report .sub {
+    font-size: 10.75px;
+  }
+  .report .labelCell {
+    white-space: normal;
+    max-width: 74px;
+  }
+  .key {
+    gap: 3px 9px;
+    font-size: 11px;
+  }
+  .formula {
+    column-gap: 4px;
+  }
+}
+@media print {
+  .figure,
+  .score {
+    break-inside: avoid;
+  }
+  .paper {
+    print-color-adjust: exact;
+  }
+}
+
+@media (max-width: 540px) {
+  .swap .sub {
+    white-space: normal;
+  }
+  .swap th:not(:first-child),
+  .swap td {
+    width: 37%;
+  }
+}
+
+.condition {
+  color: var(--strong);
+  background: transparent;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 4px 6px;
+  min-height: 32px;
+}
+.condition option {
+  color: CanvasText;
+  background: Canvas;
+}
+.follow .labelCell {
+  white-space: normal;
+  max-width: 136px;
+}
+.follow sup {
+  font-size: 0.77em;
+  padding-left: 1px;
+  vertical-align: super;
+}
+.follow tbody tr:hover {
+  background: color-mix(in srgb, var(--strong) 3%, transparent);
+}
+@media (max-width: 670px) {
+  .follow .delta {
+    display: block;
+  }
+  .follow .labelCell {
+    max-width: 100px;
+  }
+  .follow .sub {
+    white-space: normal;
+  }
+}
+@media (max-width: 390px) {
+  .follow .labelCell {
+    max-width: 72px;
+  }
+}
+
+@media (max-width: 338px) {
+  .outages :is(th, td):not(:first-child) {
+    padding-left: 1px;
+  }
+  .outages :is(th, td):not(:last-child) {
+    padding-right: 1px;
+  }
+}
+
+.lastStep {
+  border-top: 1px dashed var(--line);
+  padding-top: 14px;
+  margin-bottom: 9px;
+}
+.lastStep .vertical {
+  display: none;
+}
+@media (max-width: 740px) {
+  .lastStep {
+    max-width: 344px;
+    margin: 21px auto 9px;
+  }
+  .lastStep .horizontal {
+    display: none;
+  }
+  .lastStep .vertical {
+    display: block;
+  }
+}
+
+/* Same controls, type and palette as the SmollerTTS benchmark. */
+.clockPlot {
+  --mint: #81c8b5;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.45;
+  font-size: 13px;
+  color: var(--secondary);
+}
+.figure .clockPlot {
+  margin-bottom: 0;
+}
+.clockPlot input:focus-visible {
+  outline: 2px solid var(--chart-small);
+  outline-offset: 2px;
+}
+.axisTitle {
+  font-size: 13px;
+  color: var(--secondary);
+  margin: 0 0 12px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 3px 10px;
+}
+.axisTitle output,
+.finishKey strong {
+  color: var(--strong);
+  font-weight: 500;
+}
+.axisTitle span {
+  color: var(--muted);
+}
+.finishKey {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px 24px;
+  color: var(--secondary);
+  font-size: 12px;
+}
+.finishKey > div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.finishKey strong {
+  margin-left: auto;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.finishKey [data-completed="pulse"] span {
+  color: var(--strong);
+  font-weight: 600;
+}
+.post .comparison [data-controller="pulse"] strong {
+  color: var(--chart-own);
+}
+@media (max-width: 500px) {
+  .post .comparison {
+    font-size: 12px;
+    table-layout: auto;
+  }
+  .post .comparison :is(td, th) {
+    padding-inline: 3px;
+  }
+  .post .comparison td {
+    white-space: nowrap;
+  }
+}
+.finishKey i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.plotArea {
+  position: relative;
+  margin: 32px 10px 34px 44px;
+  height: clamp(188px, 32vw, 255px);
+  color: var(--muted);
+  font-size: 12px;
+}
+.plotArea svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.yTick {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  border-bottom: 1px solid var(--line);
+}
+.yTick span,
+.xTick {
+  white-space: nowrap;
+  width: max-content;
+  line-height: 1.25;
+}
+.yTick span {
+  position: absolute;
+  right: calc(100% + 10px);
+  transform: translateY(-50%);
+}
+.xTick {
+  position: absolute;
+  top: calc(100% + 8px);
+  transform: translateX(-50%);
+}
+.xLabel {
+  font-size: 12px;
+  text-align: center;
+  color: var(--muted);
+  padding-left: 34px;
+}
+.tracker {
+  position: absolute;
+  top: -5px;
+  bottom: -4px;
+  border-left: 1px dashed var(--muted);
+}
+.dot {
+  position: absolute;
+  border-radius: 50%;
+  border: 1.5px solid var(--bg);
+  width: 10px;
+  height: 10px;
+  transform: translate(-50%, 50%);
+}
+.plotArea input {
+  position: absolute;
+  appearance: none;
+  margin: 0;
+  top: -5px;
+  left: -9px;
+  width: calc(100% + 18px);
+  height: calc(100% + 16px);
+  padding: 0;
+  background: transparent;
+  border: 0;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+.plotArea input::-webkit-slider-thumb {
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  background: transparent;
+}
+.plotArea input::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  background: transparent;
+  border: 0;
+}
+@media (max-width: 680px) {
+  .finishKey {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 16px;
+  }
+}
+@media (max-width: 460px) {
+  .clockPlot > div:first-child {
+    justify-content: space-between;
+    gap: 5px;
+  }
+  .finishKey {
+    gap: 6px 14px;
+  }
+  .finishKey > div {
+    gap: 4px;
+  }
+}
+@media (max-width: 420px) {
+  .finishKey {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 369px) {
+  .clockPlot > div:first-child {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .plotArea {
+    font-size: 11px;
+    margin-left: 38px;
+  }
+}
+
+@media (max-width: 450px) {
+  .player :global(.so-playerbar) {
+    gap: 4px;
+    padding-inline: 6px;
+  }
+  .player :global(.so-seek) {
+    min-width: 30px;
+    width: 0;
+  }
+}

@@ -5,6 +5,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/about/",
     "/projects/",
     "/writings/",
+    "/writings/crazyflie-racing/",
     "/writings/rather-be-dumb-in-motion/",
     "/writings/so101-path-learning/",
     "/writings/smollertts/",

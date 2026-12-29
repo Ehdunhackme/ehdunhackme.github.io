@@ -184,7 +184,7 @@ test("directory views preserve search and keep summaries accessible", async ({
       .first(),
   ).toBeHidden();
   await expect(
-    page.locator(".writing-card-list > li:visible .writing-date-short").first(),
+    page.locator(".writing-card-list > li:visible .writing-date-full").first(),
   ).toBeVisible();
   await detailed.click();
   await expect(search).toHaveValue("election");
@@ -194,7 +194,7 @@ test("directory views preserve search and keep summaries accessible", async ({
       .first(),
   ).toBeVisible();
   await search.press("Escape");
-  await expect(page.locator(".writing-card-list > li:visible")).toHaveCount(5);
+  await expect(page.locator(".writing-card-list > li:visible")).toHaveCount(6);
 
   await page.goto("/projects/");
   await page.waitForLoadState("networkidle");
@@ -333,7 +333,7 @@ test("writings search and dark layouts at viewport width", async ({ page }) => {
     page.getByRole("heading", { name: "No matching writings" }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Clear", exact: true }).click();
-  await expect(page.locator(".writing-section-link")).toHaveCount(5);
+  await expect(page.locator(".writing-section-link")).toHaveCount(6);
   await expect(page.locator(".writing-section-link").first()).toBeVisible();
   await page.evaluate(() => localStorage.setItem("theme", "light"));
   await page.reload();

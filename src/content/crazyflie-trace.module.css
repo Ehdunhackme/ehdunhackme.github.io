@@ -1,0 +1,343 @@
+.figure {
+  scroll-margin-top: 22px;
+  margin: 30px 0 34px;
+}
+.paper {
+  --rule: var(--line);
+  --flow: color-mix(in srgb, var(--fg) 84%, var(--bg));
+  --select: var(--chart-small);
+  --detail: color-mix(in srgb, var(--strong) 4.5%, var(--bg));
+  --mint: #81c8b5;
+  background: var(--bg);
+  color: var(--fg);
+  font-size: 14px;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+  padding: 0 13px 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.paper svg {
+  display: block;
+  width: 100%;
+  font-family: inherit;
+  fill: currentColor;
+  text-anchor: middle;
+  font-size: 15.5px;
+}
+.paper .small {
+  fill: var(--secondary);
+  font-size: 13.4px;
+}
+.figure .paper button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  font: inherit;
+  color: inherit;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  padding: 0 7px;
+  min-height: 36px;
+  background: none;
+  cursor: pointer;
+}
+.figure .paper :is(button, input, .unit):focus-visible {
+  outline: 2px solid var(--select);
+  outline-offset: 1px;
+}
+.figure .paper button:hover {
+  color: var(--select);
+}
+.modes {
+  display: flex;
+  justify-content: space-around;
+  align-items: stretch;
+  gap: 5px;
+  margin-bottom: 19px;
+  border-bottom: 1px solid var(--rule);
+}
+.figure .modes button {
+  font-size: 13px;
+  gap: 7px;
+  padding-block: 12px;
+  color: var(--muted);
+  margin: 0 0 -1px;
+  border-bottom: 1px solid transparent;
+}
+.figure .modes button[aria-pressed="true"] {
+  border-color: currentColor;
+  color: var(--strong);
+}
+.modes button span {
+  font-weight: 600;
+}
+.panels {
+  display: grid;
+  grid-template-columns: minmax(0, 59fr) 20px minmax(0, 37fr);
+  gap: 5px;
+  align-items: center;
+}
+.map {
+  min-width: 0;
+}
+.toInset {
+  margin-top: -35px;
+}
+.zoom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin: 0 0 35px;
+  background: var(--detail);
+  padding: 20px 11px;
+  border-left: 1px solid;
+  min-height: 385px;
+  min-width: 0;
+  scroll-margin-top: 64px;
+}
+.zoom svg {
+  font-size: 14.5px;
+}
+.figure .zoom button.compare {
+  min-height: 32px;
+  color: var(--select);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-size: 13px;
+  padding: 0 3px;
+  font-weight: 400;
+}
+.figure .zoom button.compare:hover {
+  color: var(--strong);
+}
+.focusTitle {
+  line-height: 1.3;
+  color: var(--strong);
+  width: 100%;
+  margin: 0 0 20px;
+  text-align: left;
+  font-weight: 500;
+  font-size: 16px;
+  text-wrap: balance;
+}
+.explain {
+  font-size: 13px;
+  line-height: 1.55;
+  margin: 17px 0 0;
+  text-wrap: pretty;
+  width: 100%;
+}
+.compare + .explain {
+  margin-top: 5px;
+}
+.unit {
+  cursor: pointer;
+  outline: none;
+}
+.unit .area {
+  fill-opacity: 0.012;
+  stroke-width: 1;
+}
+.unit[aria-pressed="true"] .area {
+  fill-opacity: 0.105;
+  stroke-width: 1.4;
+}
+.unit:hover .area,
+.unit:focus-visible .area {
+  fill-opacity: 0.14;
+}
+.unit[aria-pressed="true"] > g > text:not(.small) {
+  fill: currentColor;
+}
+.stepper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.figure .stepper button {
+  width: 40px;
+  font-size: 19px;
+}
+.figure .stepper button svg {
+  width: 12px;
+}
+.stepper span {
+  margin-left: 8px;
+}
+.scrub {
+  margin-top: 7px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 5px 0 11px;
+  border-top: 1px solid var(--rule);
+}
+.scrub output {
+  min-width: 4ch;
+  text-align: center;
+}
+.figure .scrub button {
+  min-width: 86px;
+  color: var(--select);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.scale {
+  flex: 1;
+  position: relative;
+  height: 38px;
+  margin: 0 7.5px;
+}
+.scale::before {
+  content: "";
+  position: absolute;
+  height: 1px;
+  background: var(--muted);
+  left: 0;
+  width: 100%;
+  top: calc(50% - 0.5px);
+}
+.outage {
+  display: block;
+  position: absolute;
+  height: 16px;
+  top: calc(50% - 8px);
+  background-color: color-mix(in srgb, var(--select) 20%, transparent);
+  border-inline: 1px solid color-mix(in srgb, var(--select) 60%, transparent);
+}
+.figure .scale input {
+  position: relative;
+  display: block;
+  cursor: pointer;
+  margin: 0 -7.5px;
+  padding: 0;
+  appearance: none;
+  background: transparent;
+  height: 100%;
+  width: calc(100% + 15px);
+}
+.scale input::-webkit-slider-thumb {
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  background: var(--select);
+  border-radius: 50%;
+  border: 1px solid var(--bg);
+}
+.scale input::-moz-range-thumb {
+  width: 13px;
+  height: 13px;
+  background: var(--select);
+  border-radius: 50%;
+  border: 1px solid var(--bg);
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .zoom svg {
+    animation: enter 0.23s ease-out;
+  }
+  .unit .area {
+    transition:
+      fill-opacity 0.18s ease,
+      stroke-width 0.18s ease;
+  }
+  .zoom {
+    transition: border-color 0.18s ease;
+  }
+}
+@keyframes enter {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (max-width: 680px) {
+  .paper {
+    padding-inline: 9px;
+  }
+  .modes {
+    gap: 0;
+    margin-bottom: 15px;
+  }
+  .figure .modes button {
+    padding-inline: 4px;
+    gap: 5px;
+    font-size: 13px;
+    line-height: 1.2;
+  }
+  .panels {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+  }
+  .map {
+    width: min(100%, 360px);
+  }
+  .panels .toInset {
+    display: none;
+  }
+  .zoom {
+    width: min(100%, 430px);
+    border-left: 0;
+    border-top: 1px solid;
+    margin: 4px 0 0;
+    padding: 16px 12px 12px;
+    min-height: 355px;
+  }
+  .zoom svg {
+    margin: 0 auto;
+    max-width: 264px;
+  }
+  .focusTitle {
+    text-align: center;
+    margin-bottom: 8px;
+  }
+  .explain {
+    min-height: 4.65em;
+    font-size: 14px;
+    margin-top: 10px;
+  }
+  .scrub {
+    gap: 6px;
+    padding-inline: 5px 0;
+  }
+  .figure .scrub button {
+    min-width: 78px;
+    padding-inline: 2px;
+  }
+}
+@media (max-width: 369px) {
+  .figure .modes button {
+    flex-direction: column;
+    gap: 3px;
+    padding-inline: 2px;
+  }
+  .zoom {
+    min-height: 355px;
+  }
+}
+@media print {
+  .modes button[aria-pressed="false"],
+  .stepper,
+  .scrub {
+    display: none;
+  }
+  .paper {
+    border: 0;
+    padding: 0;
+  }
+}

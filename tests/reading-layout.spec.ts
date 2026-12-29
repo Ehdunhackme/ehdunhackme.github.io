@@ -5,6 +5,7 @@ test("article contents work on desktop and stay hidden on mobile", async ({
   isMobile,
 }) => {
   for (const route of [
+    "crazyflie-racing",
     "so101-path-learning",
     "smollertts",
     "2026-us-midterm-election-model",
@@ -49,42 +50,35 @@ test("article contents work on desktop and stay hidden on mobile", async ({
   }
 });
 
-test("background gets a fresh layout on return visits and respects reduced motion", async ({
-  page,
-  isMobile,
-}) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
-  await page.waitForLoadState("networkidle");
-  const canvas = page.locator("canvas.ambient-network");
-  const snapshot = async () => {
-    // The reading surface covers the phone viewport; expose the margin below it.
-    if (isMobile) {
-      await page.evaluate(() =>
-        window.scrollTo({
-          top: document.documentElement.scrollHeight,
-          behavior: "instant",
-        }),
-      );
-      await page.waitForTimeout(100);
+test("the page background stays solid across routes", async ({ page }) => {
+  await page.route("https://chert.dunlichan.com/**", (route) => route.abort());
+  for (const path of [
+    "/",
+    "/about/",
+    "/contact/",
+    "/projects/",
+    "/projects/chert/",
+    "/writings/",
+    "/writings/2026-us-midterm-election-model/",
+    "/writings/crazyflie-racing/",
+    "/writings/my-opinionated-guide-to-starting-research-early/",
+    "/writings/rather-be-dumb-in-motion/",
+    "/writings/smollertts/",
+    "/writings/so101-path-learning/",
+  ]) {
+    const response = await page.goto(path, { waitUntil: "load" });
+    expect(response?.status(), path).toBe(200);
+    const shell = page.locator(".site-shell, .demo-shell");
+    await expect(shell).toBeVisible();
+    await expect(page.locator("body")).toHaveCSS(
+      "background-color",
+      "rgb(20, 20, 20)",
+    );
+    for (const surface of [page.locator("html"), page.locator("body"), shell]) {
+      await expect(surface).toHaveCSS("background-image", "none");
     }
-    return canvas.evaluate((el: HTMLCanvasElement) => el.toDataURL());
-  };
-  const first = await snapshot();
-  await expect(canvas).toHaveCSS("animation-name", "none");
-  const nav = page.getByRole("navigation", { name: "Main navigation" });
-  await nav.getByRole("link", { name: "Projects", exact: true }).click();
-  await expect(page.locator(".project-board")).toBeVisible();
-  await nav.getByRole("link", { name: "Home", exact: true }).click();
-  await expect(page.locator(".home-introduction")).toBeVisible();
-  await page.waitForLoadState("networkidle");
-  const second = await snapshot();
-  expect(second !== first).toBe(true);
-  const still = await canvas.evaluate((el: HTMLCanvasElement) =>
-    el.toDataURL(),
-  );
-  await page.waitForTimeout(250);
-  expect(await canvas.evaluate((el: HTMLCanvasElement) => el.toDataURL())).toBe(
-    still,
-  );
+    await expect(shell.locator(":scope > canvas, .network-tail")).toHaveCount(
+      0,
+    );
+  }
 });

@@ -8,7 +8,7 @@ export type LossSample = {
   training: number;
   validation: number;
 };
-export function TrainingCurve({ samples }: { samples: LossSample[] }) {
+export function TrainingCurve({ samples, gates = false }: { samples: LossSample[]; gates?: boolean }) {
   const last = samples.length - 1;
   const [index, setIndex] = useState(last);
   const [zoomed, setZoomed] = useState(false);
@@ -28,15 +28,15 @@ export function TrainingCurve({ samples }: { samples: LossSample[] }) {
   const xMax = samples[last].update;
   const first = zoomed ? samples.findIndex((row) => row.update >= 500) : 0;
   const xMin = samples[first].update;
-  const yMax = zoomed ? 0.1 : 0.75;
-  const yTicks = zoomed ? [0, 0.025, 0.05, 0.075, 0.1] : [0, 0.2, 0.4, 0.6];
+  const yMax = gates ? 8 : zoomed ? 0.1 : 0.75;
+  const yTicks = gates ? [0,2,4,6,8] : zoomed ? [0, 0.025, 0.05, 0.075, 0.1] : [0, 0.2, 0.4, 0.6];
   const x = (step: number) => (100 * (step - xMin)) / (xMax - xMin) + "%";
   const y = (loss: number) => 100 * (1 - loss / yMax) + "%";
-  const valueText = `Update ${point.update}, training ${point.training.toFixed(4)}, validation ${point.validation.toFixed(4)}`;
+  const valueText = `Update ${point.update}, training ${point.training.toFixed(gates ? 2 : 4)}, validation ${point.validation.toFixed(gates ? 2 : 4)}`;
   return (
     <figure
       className={styles.curve}
-      aria-label="Reach classifier training and validation loss"
+      aria-label={gates ? "Mean gates cleared in training and validation" : "Reach classifier training and validation loss"}
     >
       <div className={styles.curveStats}>
         <div>
@@ -52,8 +52,8 @@ export function TrainingCurve({ samples }: { samples: LossSample[] }) {
         </div>
       </div>
       <div className={styles.yTitle}>
-        Collision loss (BCE)
-        <button
+        {gates ? "Mean gates cleared" : "Collision loss (BCE)"}
+        {!gates && <button
           type="button"
           aria-pressed={zoomed}
           onClick={() => {
@@ -68,12 +68,12 @@ export function TrainingCurve({ samples }: { samples: LossSample[] }) {
           }}
         >
           {zoomed ? "Show full run" : "Zoom to last 500"}
-        </button>
+        </button>}
       </div>
       <div ref={plot} className={styles.curvePlot} data-visible={visible}>
         {yTicks.map((tick) => (
           <div key={tick} className={styles.yTick} style={{ top: y(tick) }}>
-            <span>{tick.toFixed(zoomed ? 3 : 1)}</span>
+            <span>{tick.toFixed(gates ? 0 : zoomed ? 3 : 1)}</span>
           </div>
         ))}
         <svg
@@ -102,7 +102,7 @@ export function TrainingCurve({ samples }: { samples: LossSample[] }) {
             style={{ left: x(point.update), top: y(point[key]) }}
           />
         ))}
-        {(zoomed ? [500, 625, 750, 875, 1000] : [0, 250, 500, 750, 1000]).map(
+        {(gates ? [0, 65, 130, 195, 260] : zoomed ? [500, 625, 750, 875, 1000] : [0, 250, 500, 750, 1000]).map(
           (step) => (
             <span className={styles.xTick} key={step} style={{ left: x(step) }}>
               {step}
@@ -140,7 +140,7 @@ export function TrainingCurve({ samples }: { samples: LossSample[] }) {
           }}
         />
       </div>
-      <div className={styles.xTitle}>Optimizer update</div>
+      <div className={styles.xTitle}>{gates ? "PPO update" : "Optimizer update"}</div>
     </figure>
   );
 }

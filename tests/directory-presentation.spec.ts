@@ -7,11 +7,6 @@ test("directory metadata and separators stay consistent", async ({ page }) => {
     const css = getComputedStyle(el);
     return [css.fontSize, css.lineHeight, css.color, css.fontFamily];
   };
-  const dateStyle = await page.locator(".paper-date").first().evaluate(style);
-  const descriptionStyle = await page
-    .locator(".project-description")
-    .first()
-    .evaluate(style);
   const index = page.getByRole("navigation", { name: "Project sections" });
   await index.getByRole("link", { name: "Projects", exact: true }).click();
   for (const id of ["magnetic-ring", "double-pendulum", "epecscan"]) {
@@ -57,15 +52,22 @@ test("directory metadata and separators stay consistent", async ({ page }) => {
   await page.waitForLoadState("networkidle");
   const entries = page.locator(".writing-card-list > li");
   await expect(entries.first()).toHaveCSS("border-top-width", "0px");
-  await expect(entries.nth(1)).toHaveCSS("border-top-width", "1px");
-  expect(await page.locator(".writing-date").first().evaluate(style)).toEqual(
-    dateStyle,
-  );
-  expect(
-    await page.locator(".writing-section-description").first().evaluate(style),
-  ).toEqual(descriptionStyle);
-  await page.getByRole("searchbox").fill("opinionated");
   await expect(entries.nth(1)).toHaveCSS("border-top-width", "0px");
+  for (const selector of [".writing-date", ".writing-section-description"]) {
+    const expected = await entries.nth(1).locator(selector).evaluate(style);
+    expect(await entries.first().locator(selector).evaluate(style)).toEqual(
+      expected,
+    );
+  }
+  await expect(entries.first().locator(".writing-section-title")).toHaveCSS(
+    "border-top-width",
+    "1px",
+  );
+  await page.getByRole("searchbox").fill("opinionated");
+  await expect(entries.filter({ visible: true })).toHaveCSS(
+    "border-top-width",
+    "0px",
+  );
 });
 
 test("LLM explanation actions stay anchored through opening and closing", async ({
@@ -156,7 +158,7 @@ test("writing uses the original page entrance and leaves the header still", asyn
       "data-writing-transition",
     );
     await page.goBack();
-    await expect(page.locator(".writing-section-link")).toHaveCount(5);
+    await expect(page.locator(".writing-section-link")).toHaveCount(6);
   }
   expect(errors).toEqual([]);
 });

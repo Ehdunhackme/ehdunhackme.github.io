@@ -49,6 +49,39 @@ export function WritingsContent() {
           id: "writing-results",
           entries: [
             {
+              id: "writing-crazyflie",
+              category: "technical",
+              searchText:
+                "Teaching a Crazyflie drone to race with reinforcement learning DiffDreamer DreamerV3 PPO BPTT MPC MuJoCo drone racing robotics camera blackout world model simulation moving gates 28 Dec 2026",
+              content: (
+                <Link
+                  className="writing-section-link"
+                  href="/writings/crazyflie-racing/"
+                >
+                  <span className="writing-year" aria-hidden="true">
+                    2026
+                  </span>
+                  <span className="writing-entry-content">
+                    <span className="writing-section-title">
+                      Teaching a Crazyflie drone to race with reinforcement learning
+                    </span>
+                    <span className="writing-section-description">
+                      How a world model predicts where to steer and when to accelerate through eight moving gates.
+                    </span>
+                  </span>
+                  <span className="writing-section-side">
+                    <time className="writing-date" dateTime="2026-12-28">
+                      <span className="writing-date-full">28 Dec 2026</span>
+                      <span className="writing-date-short" aria-hidden="true">
+                        12/28
+                      </span>
+                    </time>
+                    <WritingCategory category="technical" />
+                  </span>
+                </Link>
+              ),
+            },
+            {
               id: "writing-reflections-2026",
               category: "reflection",
               searchText: `${reflectionTitle} ${reflectionDescription} intelligence connections distribution ego school envy 21 Dec 2026`,
