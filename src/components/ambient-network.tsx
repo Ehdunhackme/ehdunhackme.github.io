@@ -136,8 +136,8 @@ export function AmbientNetwork({ route }: { route: string }) {
           .slice(0, 3);
         neighbours.forEach(({ other, index: otherIndex, distance }) => {
           const proximity = Math.max(reaches[index], reaches[otherIndex]);
-          ctx.strokeStyle = `rgba(255, 255, 255, ${0.28 * (1 - distance / 250) + proximity * 0.4})`;
-          ctx.lineWidth = 0.75;
+          ctx.strokeStyle = `rgba(255, 255, 255, ${0.42 * (1 - distance / 300) + proximity * 0.4})`;
+          ctx.lineWidth = 0.95;
           ctx.beginPath();
           ctx.moveTo(point.x, point.y);
           ctx.lineTo(other.x, other.y);
