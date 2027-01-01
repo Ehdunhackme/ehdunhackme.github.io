@@ -21,6 +21,7 @@ html.dark {
   box-sizing: border-box;
 }
 html {
+  font-size: 106.25%;
   color-scheme: dark;
   scrollbar-gutter: stable;
   scroll-behavior: smooth;

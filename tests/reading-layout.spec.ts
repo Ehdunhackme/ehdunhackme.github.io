@@ -50,101 +50,35 @@ test("article contents work on desktop and stay hidden on mobile", async ({
   }
 });
 
-test("background gets a fresh layout on return visits and respects reduced motion", async ({
-  page,
-  isMobile,
-}) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
-  await page.waitForLoadState("networkidle");
-  const canvas = page.locator("canvas.ambient-network");
-  const snapshot = () =>
-    canvas.evaluate((el: HTMLCanvasElement, mobile) => {
-      if (!mobile) return el.toDataURL();
-      // Compare visible pixels, not PNG encodings or viewport dimensions.
-      const pixels = el.getContext("2d")!.getImageData(0, 0, el.width, el.height).data;
-      return pixels.some((value, index) => index % 4 === 3 && value !== 0)
-        ? "visible"
-        : "clear";
-    }, isMobile);
-  const first = await snapshot();
-  if (isMobile) expect(first).toBe("clear");
-  await expect(canvas).toHaveCSS("animation-name", "none");
-  const nav = page.getByRole("navigation", { name: "Main navigation" });
-  const projects = nav.getByRole("link", { name: "Projects", exact: true });
-  await (isMobile ? projects.tap() : projects.click());
-  await expect(page.locator(".project-board")).toBeVisible();
-  const home = nav.getByRole("link", { name: "Home", exact: true });
-  await (isMobile ? home.tap() : home.click());
-  await expect(page.locator(".home-introduction")).toBeVisible();
-  await page.waitForLoadState("networkidle");
-  const second = await snapshot();
-  // Phones have no spare side margins, so their canvas remains clear.
-  expect(second !== first).toBe(!isMobile);
-  const still = await snapshot();
-  await page.waitForTimeout(250);
-  expect(await snapshot()).toBe(still);
-});
-
-test("network stays in the side margins even below the content", async ({
-  page,
-  isMobile,
-}) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  for (const route of [
+test("the page background stays solid across routes", async ({ page }) => {
+  await page.route("https://chert.dunlichan.com/**", (route) => route.abort());
+  for (const path of [
     "/",
     "/about/",
     "/contact/",
     "/projects/",
+    "/projects/chert/",
     "/writings/",
+    "/writings/2026-us-midterm-election-model/",
     "/writings/crazyflie-racing/",
+    "/writings/my-opinionated-guide-to-starting-research-early/",
+    "/writings/rather-be-dumb-in-motion/",
+    "/writings/smollertts/",
+    "/writings/so101-path-learning/",
   ]) {
-    await page.goto(route, { waitUntil: "networkidle" });
-    for (const bottom of [false, true]) {
-      if (bottom) {
-        await page.evaluate(() =>
-          window.scrollTo({
-            top: document.documentElement.scrollHeight,
-            behavior: "instant",
-          }),
-        );
-        await page.waitForTimeout(100);
-      }
-      const pixels = await page
-        .locator("canvas.ambient-network")
-        .evaluate((el: HTMLCanvasElement) => {
-          const rects = [
-            document.querySelector("main")!,
-            document.querySelector(".site-header")!,
-          ].map((e) => e.getBoundingClientRect());
-          const scale = el.width / document.documentElement.clientWidth;
-          const left = Math.floor(
-            (Math.min(...rects.map((r) => r.left)) - 24) * scale,
-          );
-          const right = Math.ceil(
-            (Math.max(...rects.map((r) => r.right)) + 24) * scale,
-          );
-          const data = el
-            .getContext("2d")!
-            .getImageData(0, 0, el.width, el.height).data;
-          const result = { left: 0, centre: 0, right: 0 };
-          for (let y = 0; y < el.height; y++) {
-            for (let x = 0; x < el.width; x++) {
-              if (!data[(y * el.width + x) * 4 + 3]) continue;
-              if (x < left) result.left++;
-              else if (x >= right) result.right++;
-              else result.centre++;
-            }
-          }
-          return result;
-        });
-      expect(pixels.centre).toBe(0);
-      if (isMobile) {
-        expect(pixels.left + pixels.right).toBe(0);
-      } else {
-        expect(pixels.left).toBeGreaterThan(0);
-        expect(pixels.right).toBeGreaterThan(0);
-      }
+    const response = await page.goto(path, { waitUntil: "load" });
+    expect(response?.status(), path).toBe(200);
+    const shell = page.locator(".site-shell, .demo-shell");
+    await expect(shell).toBeVisible();
+    await expect(page.locator("body")).toHaveCSS(
+      "background-color",
+      "rgb(20, 20, 20)",
+    );
+    for (const surface of [page.locator("html"), page.locator("body"), shell]) {
+      await expect(surface).toHaveCSS("background-image", "none");
     }
+    await expect(shell.locator(":scope > canvas, .network-tail")).toHaveCount(
+      0,
+    );
   }
 });

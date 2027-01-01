@@ -1,7 +1,6 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { AmbientNetwork } from "./ambient-network";
 import {
   ContactLanguageProvider,
   ContactLanguageSwitch,
@@ -26,7 +25,6 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
   return (
     <ContactLanguageProvider>
       <div className={classes}>
-        {!isDemo && <AmbientNetwork route={pathname} />}
         {!isDemo && (
           <header className="site-header">
             <nav className="main-nav" aria-label="Main navigation">
