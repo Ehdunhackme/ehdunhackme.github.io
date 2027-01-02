@@ -38,8 +38,8 @@ export function Flight() {
         />
       </div>
       <figcaption>
-        Same course, same controller. The first lap took 6.295 s with continuous
-        vision. The second took 7.025 s with the camera off for 1.6 s.
+        Same course and controller in MuJoCo. The first lap took 6.295 s with
+        continuous vision. The second took 7.025 s with a 1.6 s camera blackout.
       </figcaption>
     </figure>
   );

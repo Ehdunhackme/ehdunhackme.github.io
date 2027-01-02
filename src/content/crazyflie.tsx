@@ -20,7 +20,7 @@ import local from "./crazyflie.module.css";
 export const title =
   "Teaching a Crazyflie drone to race with reinforcement learning";
 export const description =
-  "I trained a Crazyflie in MuJoCo to predict where eight moving gates will be and learn when to accelerate through them.";
+  "How a simulated Crazyflie predicts where moving gates will be at crossing time and learns when to accelerate. Evaluated on 2,048 unseen courses in MuJoCo.";
 const repo = "https://github.com/Ehdunhackme/Crazyflie-Racing";
 const assets = "/assets/writings/crazyflie";
 const count = (n: number) => n.toLocaleString("en-US");
@@ -49,29 +49,30 @@ function Formula({
 function Architecture() {
   return (
     <>
-      <h2 id="simulation">The simulation</h2>
+      <h2 id="simulation">The racing task</h2>
       <p>
-        I built an eight-gate course in MuJoCo. Each ring swings in an ellipse
-        at up to 2 m/s. I varied the layout, gate sizes, wind and starting
-        state. A run ends when the drone clears all eight gates, misses one,
-        leaves the allowed flight region or runs out of time.
+        The drone has to clear the gates in sequence as quickly as possible.
+        Each gate follows an elliptical path. I built the courses in MuJoCo and
+        varied the layout, gate sizes, wind and starting position.
       </p>
       <p>
-        The inset shows the drone’s input. Each gate has its own color in a 112
-        × 84 image. The simulator also gives me the drone’s position,
-        orientation, velocity, motor speeds and the number of gates it’s passed.
+        The inset in the video shows the drone’s 112 × 84 camera image. The
+        controller receives ten frames per second, along with the drone’s
+        position and motion from the simulator. It identifies each ring by
+        colour and estimates its position from the image.
+      </p>
+      <h2 id="prediction">Predicting the crossing point</h2>
+      <p>
+        If the drone brakes before a turn, it reaches the gate later. In that
+        extra time the gate can reverse direction. To work out where to aim, the
+        controller needs to predict both the gate’s motion and the drone’s
+        arrival time.
       </p>
       <p>
-        I logged each motor’s thrust at 200 Hz and used{" "}
-        <a href="#ref-motors">Bitcraze’s RPM measurements</a> to synthesize the
-        sound in the video.
-      </p>
-      <h2 id="prediction">The world model</h2>
-      <p>
-        I borrowed an idea from <a href="#ref-diff">DiffDreamer</a>. Learn how
-        the gates move and use the physics I already know to predict the flight.
-        The two predictions have to agree on where the drone and the opening
-        will meet.
+        I adapted the world model from <a href="#ref-diff">DiffDreamer</a> to
+        make these two predictions together. A recurrent network estimates how
+        the gates move. A flight model predicts how the drone responds to a
+        sequence of commands.
       </p>
       <figure id="fig-1" className={local.flightDiagram}>
         <div>
@@ -105,44 +106,55 @@ function Forecasts() {
     <>
       <h3>Where will the gate be?</h3>
       <p>
-        At the edge of its swing, a gate’s sideways speed drops to zero. If I
-        just extrapolate its velocity, I’ll aim at a stationary gate while the
-        real one swings back.
+        At the rightmost point of its swing, a gate has zero sideways velocity.
+        A constant-velocity forecast would keep it there, even as the gate
+        starts moving left.
       </p>
       <p>
-        I fit a circle to each visible ring. A gated recurrent unit (GRU) keeps
-        a memory of the sightings for each gate and estimates the center,
-        frequency and phase of its swing. The dashed blue circle in the video
-        shows where I expect the next gate to be when I reach it.
+        I fitted a circle to each visible ring and passed the measurements to a
+        gated recurrent unit (GRU). It uses the sequence of observations to
+        estimate the centre, frequency and phase of the swing.
       </p>
       <p>
-        Two seconds ahead, the GRU’s mean error was{" "}
-        <strong>{(100 * test.mean[2]).toFixed(1)} cm</strong>. Fitting 49
-        candidate frequencies to the same observations gave{" "}
-        {(100 * test.mean[4]).toFixed(1)} cm. I could score both gates on{" "}
-        {test.courses} of 512 flights.
+        As a baseline, I fitted 49 possible swing frequencies and selected the
+        closest match to the observations. On the {test.courses} of 512 flights
+        where I could evaluate both upcoming gates, the GRU reduced the mean
+        error two seconds ahead from {(100 * test.mean[4]).toFixed(1)} cm to{" "}
+        <strong>{(100 * test.mean[2]).toFixed(1)} cm</strong>.
       </p>
       <RacingFigure />
-      <h3>Where will the drone be?</h3>
+      <h3>When will the drone get there?</h3>
       <p>
-        The actor is the network that proposes a steering command. I simulate 17
-        steps of flight with a differentiable physics model. The planner checks
-        where that path crosses the next two gate planes and corrects the
-        commands to bring the drone closer to the center of each opening. I send
-        the first command and replan 100 ms later.
+        The steering network, or <strong>actor</strong>, proposes a sequence of
+        commands. The flight model simulates the resulting trajectory over 17
+        steps of 100 ms each. The point where that trajectory crosses the plane
+        of a gate gives the predicted arrival time.
+      </p>
+      <p>
+        A tight turn can leave the drone perfectly aligned with one gate and too
+        far across the course to reach the next. The planner adjusts the
+        commands to bring the drone closer to the centres of both gates at their
+        respective crossing times. The drone executes the first 100 ms of the
+        plan, then replans.
       </p>
       <p>
         On the 512 courses in Figure 2, the actor alone cleared{" "}
-        {scores.flight.gates.toFixed(2)} gates on average at a peak gate speed
-        of 2 m/s. With the planner it cleared all eight on every run.
+        {scores.flight.gates.toFixed(2)} of eight gates on average at a peak
+        gate speed of 2 m/s. With the planner, it cleared all eight on every
+        course.
       </p>
-      <h3>Testing the forecast</h3>
+      <h3>Testing the forecast without camera updates</h3>
       <p>
-        I switched the camera off for 1.6 seconds. The drone still knew its own
-        state. If I held the gates at their last estimated positions, it cleared
-        the first gate during the blackout on {count(sight.hold.passed)} of{" "}
-        {count(sight.n)} attempts. Predicting the motion got it through all{" "}
-        {count(sight.flight.passed)}.
+        To isolate the effect of prediction, I disabled the camera for 1.6
+        seconds and ran each flight twice. One controller held the gates at
+        their last observed positions. The other continued to forecast their
+        motion. Both still received the drone’s flight state.
+      </p>
+      <p>
+        I scored the first gate reached during the blackout. Holding the last
+        observation led to {count(sight.n - sight.hold.passed)} misses in{" "}
+        {count(sight.n)} attempts. With the forecast, the drone cleared that
+        gate in all {count(sight.flight.passed)} attempts.
       </p>
       <AblationFigure />
     </>
@@ -154,86 +166,113 @@ function Learning() {
   const i = runs.stay.decision.passed;
   const a = runs.stay.crossings[i],
     b = runs.change.crossings[i];
+  const training = finalStudy.compute.training.byActor.joint.branches.train;
   const q = confirmation.test;
   const second = refitStudy.forecast.second.last;
   return (
     <>
-      <h2 id="pilot">Reinforcement learning</h2>
+      <h2 id="pilot">Training the steering policy</h2>
       <p>
-        I first trained the actor to imitate the planner. Then I fine-tuned it
-        with two signals. I call the combination <strong>Joint</strong>.
+        I first trained the actor to imitate the planner, then used
+        reinforcement learning to improve its commands. When a drone clips a
+        rim, the useful training signal is how a change in steering several
+        frames earlier would have affected the crossing. I estimated that effect
+        in two ways.
       </p>
       <p>
-        <strong>Physics gradient.</strong> I reward forward progress and
-        penalize misses and close calls. Backpropagating that reward through
-        seven steps of the flight model tells me how to change a command to
-        improve the predicted flight.
+        <strong>Flight model.</strong> I rewarded forward speed and penalised
+        crossings near the rim. Backpropagating through seven steps of the
+        flight model gave me a gradient, an estimate of how the score would
+        change with a small adjustment to the first command.
       </p>
       <p>
-        <strong>Learned gradient.</strong> I start two MuJoCo flights from the
-        same state, change the first 100 ms of steering and let the policy fly
-        for another 1.1 seconds. I train a network to predict the difference in
-        cost and differentiate that prediction with respect to the command.
+        <strong>Paired flights.</strong> The flight model approximates MuJoCo’s
+        dynamics. To measure the effect directly in MuJoCo, I ran two flights
+        from the same state, varied the first 100 ms of steering and let the
+        same policy fly for another 1.1 seconds. I trained a network to predict
+        the difference in cost between those flights.
       </p>
       <p>
-        I combine <a href="#actor-gradients">both gradients</a> when I update
-        the actor. The second one lets the actor learn from what actually
-        happened in MuJoCo, even when my flight model got the turn wrong.
+        I combined <a href="#actor-gradients">the two gradients</a> to update
+        the actor. The figures label this policy <strong>Joint</strong>.
       </p>
       <SignalFigure />
       <p>
-        Only {q.survival.pairs} of {count(q.total.n)} command pairs changed
-        whether the drone survived. The network chose the surviving command{" "}
-        {q.survival.learned.correct} times. Choosing by forward acceleration
-        alone got {q.survival.axial.correct} right.
+        In {q.survival.pairs} of {count(q.total.n)} test pairs, only one command
+        kept the drone flying for the full 1.2 seconds. The network selected
+        that command {q.survival.learned.correct} times. Choosing the command
+        with greater forward acceleration gave {q.survival.axial.correct}{" "}
+        correct decisions.
       </p>
-      <h3>Estimating the size of a gate</h3>
+      <h3>Correcting the distance estimate</h3>
       <p>
-        A small gate up close can look like a large one farther away. The gates
-        have radii of 69.5 to 80.5 cm. Assuming 75 cm made me overestimate the
-        distance to smaller gates.
-      </p>
-      <p>
-        I know how far the drone moves between images, so I used up to 28
-        sightings to fit the size and swing together. I trained a{" "}
-        {count(refitStudy.forecast.parameters)}-parameter network to decide how
-        much of that fit to keep.
+        A small gate nearby can occupy the same number of pixels as a larger one
+        further away. My initial distance estimate assumed a radius of 75 cm for
+        every gate. That put the smallest gates, with a radius of 69.5 cm,
+        further away than they actually were.
       </p>
       <p>
-        This time I made the forecast just before the blackout. Two seconds
-        later, the mean error on the second gate fell from{" "}
+        As the drone approaches, the change in the ring’s apparent size gives a
+        second estimate of its distance. I used the drone’s known motion to fit
+        the gate radius and swing together over up to 28 frames. A{" "}
+        {count(refitStudy.forecast.parameters)}-parameter network learned{" "}
+        <a href="#ref-gain">how much to trust the fit</a>.
+      </p>
+      <p>
+        I evaluated the forecast for the second gate ahead, using the last frame
+        before the blackout. At a two-second horizon, the mean error fell from{" "}
         {(100 * second.methods.shared).toFixed(1)} to{" "}
-        {(100 * second.methods.learned).toFixed(1)} cm. I still had{" "}
-        {second.above.learned} errors over 59.5 cm either way. That’s all the
-        clearance I have in the smallest gate.
+        {(100 * second.methods.learned).toFixed(1)} cm.
       </p>
       <ResultFigure />
+      <p>
+        The largest errors persisted. Allowing 10 cm for the drone leaves 59.5
+        cm of clearance from the centre of the smallest gate. Both methods
+        produced {second.above.learned} forecasts with errors above that
+        threshold.
+      </p>
       <h2 id="speed">Learning when to accelerate</h2>
       <p>
-        On one training flight the drone missed gate six by{" "}
-        {(-100 * a[4]).toFixed(1)} cm. I rewound to {(tick / 10).toFixed(1)}{" "}
-        seconds and increased forward tilt for 200 ms. The drone arrived{" "}
-        <strong>{Math.round(1000 * (a[0] - b[0]))} ms earlier</strong> and
-        cleared the same gate by {(100 * b[4]).toFixed(1)} cm. By the time the
-        slower drone got there, the opening had moved out of its path.
+        Steering is only one way to correct a crossing. In one training flight,
+        the drone reached gate six at {a[0].toFixed(3)} seconds,{" "}
+        {(100 * Math.abs(a[1])).toFixed(1)} cm to the side of the centre. It
+        missed the opening by {(-100 * a[4]).toFixed(1)} cm.
       </p>
       <p>
-        I trained a pace network on 14,531 pairs of flights like this. Every 300
-        ms it can speed up, slow down or leave the command alone. Each change
-        lasts 200 ms. I call the full controller{" "}
-        <strong>Joint + pace (ours)</strong>.
+        I replayed the flight from {(tick / 10).toFixed(1)} seconds with a
+        larger forward tilt for 200 ms. The drone reached the gate{" "}
+        <strong>{Math.round(1000 * (a[0] - b[0]))} ms earlier</strong>. Its
+        lateral error fell to {(100 * Math.abs(b[1])).toFixed(1)} cm, leaving{" "}
+        {(100 * b[4]).toFixed(1)} cm of clearance.
       </p>
       <p>
-        In that example the network{" "}
-        <a href="#pace-intervention">picked the faster command</a>. In a race I
-        only allow acceleration if I’ve seen the next gate in the last 0.2
-        seconds. The last sighting was {runs.stay.decision.age[0].toFixed(1)}{" "}
-        seconds old, so the check would have blocked it.
+        To learn when a change in speed helps, I kept the steering policy fixed
+        and compared pairs of 1.6-second flights. One followed the original
+        command. In the other, I increased or decreased forward tilt for the
+        first 200 ms.
+      </p>
+      <p>
+        Across five training runs, only {training.flips} of{" "}
+        {count(training.pairs)} pairs had a crash in one flight and none in the
+        other. A binary reward would have assigned the same score to almost
+        every pair. Instead, I scored forward progress and clearance from the
+        rim, with an additional penalty for a miss.
+      </p>
+      <p>
+        I trained a <strong>pace network</strong> to predict the difference in
+        score. Every 300 ms, it evaluates whether to accelerate, slow down or
+        keep the current command.
+      </p>
+      <p>
+        The final controller would have rejected the adjustment at gate six. The
+        network <a href="#pace-intervention">recommended accelerating</a>, but
+        the last observation was {runs.stay.decision.age[0].toFixed(1)} seconds
+        old. The controller only accepts a change if it has seen the gate within
+        the last 0.2 seconds.
       </p>
     </>
   );
 }
-
 function RaceResult() {
   const panel = finalStudy.panels[0];
   const current = panel.rows.find((r) => r.id === finalStudy.main)!;
@@ -242,6 +281,10 @@ function RaceResult() {
   const normal = finalStudy.panels
     .find((p) => p.speed === panel.speed && p.gap === 0)!
     .rows.find((r) => r.id === current.id)!;
+  const bySeven = (id: string) =>
+    finalStudy.curve.lines.find((row) => row.id === id)!.by[
+      Math.round(7 / finalStudy.curve.tickSeconds)
+    ];
   const byEight = (id: string) =>
     finalStudy.deadline.find((row) => row.id === id)!.count;
   const controllers = [
@@ -254,27 +297,25 @@ function RaceResult() {
   ].map((id) => panel.rows.find((r) => r.id === id)!);
   return (
     <>
-      <h2 id="results">Race results</h2>
+      <h2 id="results">Lap time and finish rate</h2>
       <p>
-        I raced each controller on {count(finalStudy.layouts)} unseen courses
-        with five training seeds. That’s {count(current.n)} starts per
-        controller. I matched starting states, wind and gate motion across runs.
+        I evaluated six controllers on {count(finalStudy.layouts)} unseen
+        courses. Five training seeds gave {count(current.n)} starts per
+        controller. Each comparison used the same starting positions, wind and
+        gate trajectories.
       </p>
       <p>
-        With continuous vision, Joint + pace finished{" "}
-        <strong>
-          {count(normal.finished)} of {count(normal.n)}
-        </strong>{" "}
-        flights. With a {panel.gap} s camera blackout it finished{" "}
-        <strong>
-          {count(current.finished)} of {count(current.n)} ({pct(current.pct)})
-        </strong>
-        .
+        <strong>Joint + pace</strong> is the controller shown in the video.{" "}
+        <strong>Previous</strong> is the earlier version without the pace
+        network. With continuous vision, Joint + pace finished{" "}
+        {count(normal.finished)} of {count(current.n)} races. The table shows
+        the same courses with a {panel.gap}-second camera blackout and peak gate
+        speed of {panel.speed} m/s.
       </p>
       <p>
-        The six controllers below ran the blackout experiment at a peak gate
-        speed of {panel.speed} m/s. I counted how many finished by eight seconds
-        to keep slow and unfinished runs in the comparison.
+        Mean lap time excludes unfinished races, which can favour a controller
+        that crashes on slower courses. The “By 8 s” column counts how many
+        starts resulted in a finish within eight seconds.
       </p>
       <table
         className={local.report + " " + local.comparison}
@@ -308,34 +349,44 @@ function RaceResult() {
         </tbody>
       </table>
       <p>
-        Mean times use finishers only. “Previous” is my controller before I
-        trained the pace network. BPTT and PPO use the same planner with their
-        own pace networks. DreamerV3 learns a correction to a base controller.
-        MPC optimizes commands using a flight model.
+        Joint + pace finished {count(current.finished)} races (
+        {pct(current.pct)}), {previous.finished - current.finished} fewer than
+        the previous version. Across the {count(pair.both)} races both
+        completed, it was <strong>{Math.round(-pair.mean)} ms faster</strong>{" "}
+        per lap on average (95% interval, {Math.round(-pair.ci[1])}–
+        {Math.round(-pair.ci[0])} ms).
+      </p>
+      <p>
+        Figure 6 shows where the time savings mattered. By seven seconds, Joint
+        + pace had finished {count(bySeven(current.id))} races against{" "}
+        {count(bySeven(previous.id))} for the previous controller. By eight
+        seconds, the gap had narrowed from{" "}
+        {count(bySeven(current.id) - bySeven(previous.id))} to{" "}
+        {count(byEight(current.id) - byEight(previous.id))} races.
       </p>
       <PaceFigure />
+      <h3>How much did the paired flights help?</h3>
       <p>
-        On the {count(pair.both)} flights both versions finished, Joint + pace
-        averaged <strong>{Math.round(-pair.mean)} ms faster</strong> than my
-        previous controller (95% interval, {Math.round(-pair.ci[1])}–
-        {Math.round(-pair.ci[0])} ms). It finished{" "}
-        {count(byEight(current.id) - byEight(previous.id))} more races by eight
-        seconds and {previous.finished - current.finished} fewer overall.
+        To isolate the second steering gradient, I trained another actor using
+        only backpropagation through time (BPTT) in the flight model.{" "}
+        <strong>BPTT + pace</strong> used the same planner and its own pace
+        network.
       </p>
       <p>
-        BPTT + pace matched my finish count. My 21 ms lead was inconclusive. The
-        95% interval ranged from 8 ms slower to 53 ms faster. I also{" "}
-        <a href="#sweep">varied gate speed and blackout duration</a>.
+        Both controllers finished {count(current.finished)} races. On courses
+        both completed, Joint + pace was 21 ms faster on average. The 95%
+        interval ranged from 8 ms slower to 53 ms faster. These results leave
+        the benefit of the second steering gradient uncertain.
       </p>
       <p>
-        All of this is in simulation. The labeled pixels and exact drone state
-        make tracking easier. I score crossings with a 10 cm margin and haven’t
-        tested the controller on a physical Crazyflie yet.
+        All <a href="#sweep">gate speed and blackout experiments</a> used
+        MuJoCo. The controller relies on simulator-provided flight state and
+        colour-coded gates that follow elliptical paths. Performance on a
+        physical Crazyflie remains untested.
       </p>
     </>
   );
 }
-
 export function CrazyflieArticle() {
   return (
     <main className="page writing-page writing-layout">
@@ -361,25 +412,24 @@ export function CrazyflieArticle() {
           </div>
         </header>
         <p className={styles.lead}>
-          I trained a Crazyflie to race through eight moving gates in MuJoCo.
-          The hardest part was deciding when to get to each gate. Sometimes the
-          best way to clear a turn was to speed up.
+          I trained a simulated Crazyflie to race through eight moving gates.
+          The dashed blue circle in the video shows where the drone expects the
+          next gate to be by the time it gets there.
         </p>
         <Flight />
         <Architecture />
         <Forecasts />
         <Learning />
         <RaceResult />
-        <h2 id="notes">A closer look</h2>
+        <h2 id="notes">Technical details</h2>
         <ExperimentNotes>
           <ArticleDisclosure
             className={styles.disclosure}
             summary="Gate motion, flight dynamics and planning"
           >
             <p>
-              Try moving the slider through the second lap. The dashed circle is
-              my forecast for when the drone reaches the gate. The solid circle
-              shows where the gate actually was at that time.
+              The dashed circle shows the predicted gate position at arrival.
+              The solid circle shows the recorded position at the same instant.
             </p>
             <StepFigure />
             <p>
@@ -393,10 +443,14 @@ export function CrazyflieArticle() {
               tex={String.raw`\Delta p=c(\cos \omega\tau-1)+\frac{v}{\omega}\sin \omega\tau.`}
             />
             <p>
-              I find <var>τ</var> by interpolating between the two flight steps
-              on either side of the gate. If I brake, the crossing moves later
-              and I have to aim at a different point on the swing. This assumes
-              the gate keeps moving on the same ellipse.
+              I estimate <var>τ</var> by interpolating between the flight steps
+              on either side of the gate plane. The forecast assumes the gate
+              continues along the same ellipse.
+            </p>
+            <p>
+              I synthesised the audio from motor thrust sampled at 200 Hz, using{" "}
+              <a href="#ref-motors">Bitcraze’s measurements</a> to estimate each
+              propeller’s speed.
             </p>
           </ArticleDisclosure>
           <ArticleDisclosure
@@ -404,10 +458,10 @@ export function CrazyflieArticle() {
             summary="How I trained the actor and the pace network"
           >
             <p>
-              For steering I tried opposite changes to one command. I kept the
-              wind, motor state and camera history identical up to that point. I
-              fitted a slope <var>g</var> to the cost difference between the two
-              flights, using the commands after clipping.
+              For each steering pair, I applied opposite adjustments to the same
+              command, starting from identical wind, motor state and camera
+              history. I fitted a slope <var>g</var> to the difference in cost
+              using the commands after clipping.
             </p>
             <Formula
               num={2}
@@ -415,15 +469,14 @@ export function CrazyflieArticle() {
               tex={String.raw`g_\phi^\top (u^+ - u^-)\approx C^+-C^-.`}
             />
             <p>
-              I held that slope fixed during each actor update. I added it to
-              the gradient through seven flight steps, where I charged for
-              crossing off center and rewarded forward speed. I ran 16 rounds of
-              128 flights per seed.
+              Each actor update combines the fitted slope, held fixed during the
+              update, with the gradient through seven steps of the flight model.
+              Training used 16 rounds of 128 flights per seed.
             </p>
             <p>
-              For pace I kept the actor fixed. I compared the original command
-              with a change of +0.34 or −0.34 in normalized forward tilt for two
-              steps. I let the actor fly the remaining 14 steps of each 1.6 s{" "}
+              For pace training, I froze the actor and adjusted normalised
+              forward tilt by +0.34 or −0.34 for two steps. The actor controlled
+              the remaining 14 steps of each 1.6 s{" "}
               <a href="#ref-rollout">rollout</a>.
             </p>
             <Formula
@@ -432,17 +485,19 @@ export function CrazyflieArticle() {
               tex={String.raw`\Delta R_a=R(a)-R(0).`}
             />
             <p>
-              I scored progress in seconds at 4 m/s, penalized tight crossings
-              and charged two seconds for a miss. The network has 80 inputs, two
-              hidden layers of 96 and 64 units and one output per direction. I
-              used a Huber loss on the direction I tried.
+              I divided distance travelled by 4 m/s to express progress in
+              seconds, penalised low clearance and subtracted two seconds for a
+              miss. The pace network has 80 inputs, hidden layers of 96 and 64
+              units, and one output per direction. The Huber loss applies only
+              to the direction tested in each pair.
             </p>
             <p>
-              The pace network accounts for{" "}
-              {count(finalStudy.compute.counts.joint.pace)} of{" "}
-              {count(finalStudy.compute.counts.joint.full)} parameters. It only
-              changes the command if the predicted gain exceeds 5 ms and the
-              steering checks pass. After gate six I leave pace alone.
+              The repository includes 14,531 training pairs from one of the five
+              runs. The pace network accounts for{" "}
+              {count(finalStudy.compute.counts.joint.pace)} of the controller’s{" "}
+              {count(finalStudy.compute.counts.joint.full)} parameters. A change
+              requires a predicted gain above 5 ms and must pass the steering
+              checks. Pace adjustments stop after gate six.
             </p>
           </ArticleDisclosure>
           <ArticleDisclosure
@@ -451,6 +506,12 @@ export function CrazyflieArticle() {
           >
             <p id="sweep">
               I chose the settings on 1,280 validation courses before testing.
+              PPO learned from sampled flights and had its own pace network. I
+              used <a href="#ref-dreamer">DreamerV3</a> to correct a base
+              controller. The model predictive controller (MPC) searched for
+              commands using a flight model.
+            </p>
+            <p>
               Each row below uses Joint + pace on the same 2,048 unseen courses
               and five training seeds. Mean time includes finishers only.
             </p>
