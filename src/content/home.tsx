@@ -36,21 +36,22 @@ export function HomeContent() {
               />
               {"chert (yc p26)"}
             </a>
-            {", working on robotics manipulation via rsi at "}
+            {", working on robotics research at "}
             <a
               className={"about-org"}
-              href={"https://www.tsinghua.edu.cn/en/"}
+              href={"https://www.csail.mit.edu/"}
               target={"_blank"}
               rel={"noopener"}
             >
               <img
-                src={"/assets/logos/tsinghua-square.webp"}
+                className="logo-csail"
+                src={"/assets/logos/csail.webp"}
                 alt={""}
                 loading="lazy"
-                width={16}
+                width={28}
                 height={16}
               />
-              {"tsinghua"}
+              {"mit csail"}
             </a>
             {", and wam interp at "}
             <a
@@ -87,6 +88,22 @@ export function HomeContent() {
             {" "}
             <li>
               {"did research at "}
+              <a
+                className={"about-org"}
+                href={"https://www.tsinghua.edu.cn/en/"}
+                target={"_blank"}
+                rel={"noopener"}
+              >
+                <img
+                  src={"/assets/logos/tsinghua-square.webp"}
+                  alt={""}
+                  loading="lazy"
+                  width={16}
+                  height={16}
+                />
+                {"tsinghua"}
+              </a>
+              {", "}
               <a
                 className={"about-org"}
                 href={"https://en.sjtu.edu.cn/"}

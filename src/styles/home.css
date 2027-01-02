@@ -622,6 +622,9 @@ html.dark :where(.home-style) .motivation-panel a {
   height: 1em;
   object-fit: contain;
 }
+:where(.home-style) .about-org img.logo-csail {
+  width: 1.75em;
+}
 :where(.home-style) .about-section h2 {
   margin-bottom: 1.25rem;
   font:
